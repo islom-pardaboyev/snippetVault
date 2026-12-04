@@ -76,19 +76,19 @@ export function ModalProvider({ children }: { children: ReactNode }) {
       {children}
       <dialog ref={ref} onCancel={(e) => { e.preventDefault(); cancel(); }}
         onClick={(e) => { if (e.target === ref.current) cancel(); }}
-        className="m-auto w-[min(440px,calc(100vw-28px))] overflow-hidden rounded-[22px] border border-line-strong bg-surface p-0 text-ink shadow-[0_40px_100px_-20px_rgba(0,0,0,.7)]">
+        className="dialog w-[min(420px,calc(100vw-28px))]">
         {state && o && (
           <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="max-h-[86vh] overflow-y-auto p-6">
-            <div className={`mb-4 grid size-12 place-items-center rounded-2xl ${danger ? "bg-danger/15 text-danger" : "bg-accent/15 text-accent"}`}>
-              <Icon name={icon} size={22} />
+            <div className={`mb-4 grid size-11 place-items-center rounded-[12px] ${danger ? "bg-danger-soft text-danger-text" : "bg-accent-soft text-accent"}`}>
+              <Icon name={icon} size={20} />
             </div>
-            <h2 className="text-xl font-bold tracking-tight">{o.title}</h2>
-            {state.kind !== "fill" && o.description && <p className="mt-1.5 text-sm text-muted">{o.description}</p>}
-            {state.kind === "fill" && <p className="mt-1.5 text-sm text-muted">This snippet is a template. Fill in the values and they'll be copied in place.</p>}
+            <h2 className="text-[18px] font-[650] tracking-[-0.02em]">{o.title}</h2>
+            {state.kind !== "fill" && o.description && <p className="mt-1.5 text-[14px] leading-relaxed text-muted">{o.description}</p>}
+            {state.kind === "fill" && <p className="mt-1.5 text-[14px] leading-relaxed text-muted">This snippet is a template. Fill in the values and they'll be copied in place.</p>}
 
             {state.kind === "prompt" && (
               <label className="mt-4 block">
-                {state.opts.label && <span className="mb-1.5 block text-[12.5px] font-semibold text-muted">{state.opts.label}</span>}
+                {state.opts.label && <span className="mb-1.5 block text-[13px] font-medium">{state.opts.label}</span>}
                 <input autoFocus value={value} maxLength={state.opts.maxLength ?? 60} placeholder={state.opts.placeholder}
                   onChange={(e) => setValue(e.target.value)} className={input} />
               </label>
@@ -105,10 +105,10 @@ export function ModalProvider({ children }: { children: ReactNode }) {
               </div>
             )}
 
-            <div className="mt-6 flex justify-end gap-2.5">
+            <div className="mt-6 flex justify-end gap-2">
               <button type="button" className="btn" onClick={cancel}>Cancel</button>
               <button type="submit" disabled={state.kind === "prompt" && !value.trim()}
-                className={`btn ${danger ? "!border-danger !bg-danger !text-[#1a0b0b]" : "btn-primary"}`}>
+                className={`btn ${danger ? "btn-danger-solid" : "btn-primary"}`}>
                 {o.confirmLabel ?? (state.kind === "prompt" ? "Create" : state.kind === "fill" ? "Copy" : "Confirm")}
               </button>
             </div>

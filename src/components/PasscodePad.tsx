@@ -45,10 +45,10 @@ interface PadProps {
 /* Two colour variants rather than one base plus overrides: `border-line` and `border-transparent`
    on the same element would be decided by stylesheet order, not by the class attribute. */
 const KEY_BASE =
-  "keypad-key grid size-16 place-items-center rounded-full border text-[21px] font-semibold transition " +
-  "active:scale-95 disabled:pointer-events-none disabled:opacity-30 sm:size-[68px] sm:text-[22px]";
-const KEY_DIGIT = `${KEY_BASE} border-line bg-surface-2 text-ink hover:border-accent/50 hover:bg-surface`;
-const KEY_ERASE = `${KEY_BASE} border-transparent bg-transparent text-muted hover:border-danger/40 hover:bg-surface-2 hover:text-ink`;
+  "keypad-key grid size-16 place-items-center rounded-full border text-[21px] font-semibold transition duration-100 " +
+  "active:scale-[.93] disabled:pointer-events-none disabled:opacity-30 sm:size-[68px] sm:text-[22px]";
+const KEY_DIGIT = `${KEY_BASE} border-line bg-surface-2 text-ink hover:border-accent`;
+const KEY_ERASE = `${KEY_BASE} border-transparent bg-transparent text-muted hover:bg-surface hover:text-ink`;
 
 export function PasscodePad({ value, onChange, disabled, label = "Passcode keypad", max = MAX_CODE_LEN }: PadProps) {
   const box = useRef<HTMLDivElement>(null);
@@ -77,7 +77,7 @@ export function PasscodePad({ value, onChange, disabled, label = "Passcode keypa
 
   return (
     <div ref={box} tabIndex={-1} role="group" aria-label={label} onKeyDown={onKey}
-      className="mx-auto grid w-fit grid-cols-3 gap-3 outline-none sm:gap-4">
+      className="mx-auto grid w-fit grid-cols-3 gap-3 outline-none sm:gap-3.5">
       {DIGITS.map((d) => (
         <button key={d} type="button" className={KEY_DIGIT} disabled={disabled}
           onClick={() => press(d)} aria-label={d}>

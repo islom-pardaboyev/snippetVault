@@ -24,7 +24,7 @@ export function Avatar({ src, name, size = 28 }: { src?: string | null; name: st
   }
   return (
     <span aria-hidden style={{ width: size, height: size, fontSize: Math.round(size * 0.4) }}
-      className="grid shrink-0 place-items-center rounded-full bg-accent font-bold uppercase text-accent-ink">
+      className="grid shrink-0 place-items-center rounded-full bg-accent-soft font-bold uppercase text-accent">
       {initials(name)}
     </span>
   );

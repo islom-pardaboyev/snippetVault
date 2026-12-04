@@ -1,7 +1,6 @@
 import { useEffect, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useAppLock } from "../hooks/applock";
 import { useAuth } from "../hooks/auth";
-import { Logo } from "./Logo";
 import { Icon } from "./Icon";
 import { PasscodeDots, PasscodePad } from "./PasscodePad";
 
@@ -65,11 +64,10 @@ export function LockScreen() {
 
   return (
     <div className="grid min-h-screen place-items-center px-6 py-8 sm:py-10">
-      <div className="w-full max-w-[380px]">
+      <div className="anim-rise w-full max-w-[360px] [animation-duration:.4s]">
         <div className="mb-6 flex flex-col items-center text-center">
           <div className="mb-4 grid size-12 place-items-center rounded-[14px] border border-line-strong bg-surface-2 text-ink"><Icon name="lock" size={22} /></div>
-          <div className="mb-3"><Logo size={30} text="text-lg" /></div>
-          <h1 className="text-[24px] font-semibold tracking-[-0.02em]">App locked</h1>
+          <h1 className="mb-1 text-[24px] font-[650] tracking-[-0.02em]">App locked</h1>
           <p className="mt-1 text-muted">
             {email ? <>Enter your app code to open <b className="text-ink">{email}</b>.</> : "Enter your app code to continue."}
           </p>
@@ -81,14 +79,14 @@ export function LockScreen() {
             <PasscodeDots filled={code.length} slots={4} invalid={!!err} />
           </div>
           <p role="status" aria-live="polite"
-            className={`mb-1 min-h-[20px] text-center text-[13px] ${cooling ? "text-muted" : "text-danger"}`}>
-            {cooling ? "Too many attempts — please wait a moment." : err}
+            className={`mb-1 min-h-[20px] text-center text-[13px] ${cooling ? "text-warn" : "text-danger-text"}`}>
+            {cooling ? `Too many attempts — wait ${Math.ceil(wait / 1000)}s.` : err}
           </p>
 
           <PasscodePad value={code} disabled={blocked} label="App code"
             onChange={(next) => { setCode(next); if (err) setErr(""); }} />
 
-          <button className="btn btn-primary btn-lg btn-wide mt-7" disabled={blocked || !code}>
+          <button className={`btn btn-wide mt-7 h-[46px] rounded-[11px] text-[15px] font-[650] ${blocked || !code ? "btn-disabled" : "btn-primary"}`} disabled={blocked || !code}>
             {busy ? "Checking…" : cooling ? `Wait ${Math.ceil(wait / 1000)}s` : "Unlock"}
           </button>
         </form>
@@ -97,12 +95,12 @@ export function LockScreen() {
           <button type="button" className="link-btn" onClick={() => setHelp((h) => !h)}>Forgot your code?</button>
         </div>
         {help && (
-          <div className="mt-3 rounded-xl border border-line bg-surface-2 p-4 text-[13px] text-muted">
+          <div className="anim-rise mt-3 rounded-xl border border-line bg-surface-2 p-3.5 text-left text-[13px] text-muted [animation-duration:.25s]">
             <p className="mb-2">
               The app code is stored <b className="text-ink">only on this device</b> and can't be recovered or emailed.
-              To remove it, sign out below and clear this site's data (or reinstall the app).
+              To remove it, sign out and sign back in.
             </p>
-            <button type="button" className="btn btn-danger btn-wide" onClick={() => logout()}>
+            <button type="button" className="btn btn-danger-solid btn-wide" onClick={() => logout()}>
               <Icon name="logout" size={16} /> Sign out
             </button>
           </div>

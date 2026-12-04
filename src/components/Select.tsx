@@ -55,19 +55,19 @@ export function Select({ value, onChange, options, ariaLabel, className = "", al
     <div ref={root} className={`relative ${className}`} onKeyDown={onKey}>
       <button type="button" aria-label={ariaLabel} aria-haspopup="listbox" aria-expanded={open} aria-controls={id}
         onClick={() => setOpen((o) => !o)}
-        className={`flex h-[38px] w-full items-center gap-2.5 rounded-[10px] border bg-surface-2 px-3 text-left text-sm font-medium outline-none transition ${open ? "border-accent ring-[3px] ring-accent/20" : "border-line hover:border-line-strong"} ${buttonClass}`}>
+        className={`flex h-[38px] w-full items-center gap-2 rounded-[10px] border bg-surface px-3 text-left text-[13.5px] font-medium text-ink outline-none transition ${open ? "border-accent shadow-[0_0_0_3px_var(--accent-ring)]" : "border-line-strong hover:bg-surface-2"} ${buttonClass}`}>
         {prefix}
         {current?.icon}
         <span className="min-w-0 flex-1 truncate">{current?.label ?? "Select…"}</span>
-        <Icon name="chevron" size={16} className={`text-muted transition ${open ? "rotate-180" : ""}`} />
+        <Icon name="chevron" size={15} className={`text-faint transition ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
         <div ref={list} id={id} role="listbox" aria-label={ariaLabel}
-          className={`absolute top-full z-50 mt-1.5 max-h-[320px] min-w-full w-max max-w-[min(320px,calc(100vw-32px))] overflow-y-auto rounded-xl border border-line-strong bg-surface p-1.5 shadow-[0_24px_60px_-12px_rgba(0,0,0,.7)] anim-rise ${align === "right" ? "right-0" : "left-0"}`}>
+          className={`menu absolute top-full z-50 mt-1.5 max-h-[320px] w-max min-w-full max-w-[min(320px,calc(100vw-32px))] overflow-y-auto [animation:scaleIn_.18s_both] ${align === "right" ? "right-0 origin-top-right" : "left-0 origin-top-left"}`}>
           {options.map((o, i) => (
             <button type="button" key={o.value} role="option" aria-selected={o.value === value} data-i={i}
               onMouseMove={() => setIdx(i)} onClick={() => pick(o.value)}
-              className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm ${i === idx ? "bg-accent/15" : ""} ${o.value === value ? "font-bold" : "font-medium"}`}>
+              className={`flex h-9 w-full items-center gap-2.5 rounded-[9px] px-2.5 text-left text-[13.5px] ${i === idx ? "bg-surface-2 text-ink" : "text-muted"} ${o.value === value ? "font-semibold text-ink" : "font-medium"}`}>
               {o.icon}
               <span className="flex-1 truncate">{o.label}</span>
               {o.hint && <span className="text-xs text-faint">{o.hint}</span>}

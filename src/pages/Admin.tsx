@@ -53,12 +53,12 @@ function Passcode({ onOk }: { onOk(): void }) {
 
   return (
     <form onSubmit={submit} className="mx-auto mt-10 w-full max-w-[380px]">
-      <div className="mb-4 grid size-12 place-items-center rounded-2xl bg-accent/15 text-accent"><Icon name="lock" size={22} /></div>
-      <h1 className="mb-1.5 text-[26px] font-bold tracking-tight">Admin access</h1>
+      <div className="mb-4 grid size-11 place-items-center rounded-[12px] bg-accent-soft text-accent"><Icon name="lock" size={22} /></div>
+      <h1 className="mb-1.5 text-[28px] font-bold tracking-[-0.035em]">Admin access</h1>
       <p className="mb-5 text-muted">Enter the admin passcode to continue.</p>
       <input autoFocus type="password" autoComplete="off" className={input} placeholder="Passcode" value={code} onChange={(e) => setCode(e.target.value)} />
       <button className="btn btn-primary btn-lg btn-wide mt-3" disabled={busy || !code}>{busy ? "Checking…" : "Unlock"}</button>
-      <p role="status" className="mt-3 min-h-[22px] text-[13px] text-danger">{err}</p>
+      <p role="status" className="mt-3 min-h-[22px] text-[13px] text-danger-text">{err}</p>
     </form>
   );
 }
@@ -74,8 +74,8 @@ function Dashboard({ onLock }: { onLock(): void }) {
 
   const stats = [
     ["Snippets", snippets.length],
-    ["Groups", groups.length],
-    ["Favourites", snippets.filter((s) => s.favorite).length],
+    ["Collections", groups.length],
+    ["Favorites", snippets.filter((s) => s.favorite).length],
     ["Images", snippets.reduce((n, s) => n + (s.image_count ?? 0), 0)],
   ] as const;
   const mb = (n: number) => (n < 1024 * 1024 ? `${(n / 1024).toFixed(0)} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
@@ -84,7 +84,7 @@ function Dashboard({ onLock }: { onLock(): void }) {
     <div className="anim-rise mx-auto max-w-[1040px]">
       <div className="mb-6 flex flex-wrap items-end gap-3">
         <div>
-          <h1 className="text-[clamp(26px,3.2vw,36px)] font-bold leading-[1.1] tracking-[-0.04em]">Admin</h1>
+          <h1 className="text-[30px] font-bold leading-[1.1] tracking-[-0.04em]">Admin</h1>
           <p className="mt-1 text-sm text-muted">{email} · {SYNC_LABEL[sync]}</p>
         </div>
         <button className="btn ml-auto" onClick={onLock}><Icon name="lock" size={16} /> Lock</button>
@@ -94,7 +94,7 @@ function Dashboard({ onLock }: { onLock(): void }) {
         {stats.map(([label, value]) => (
           <div key={label} className="rounded-card border border-line bg-surface p-4">
             <div className="text-[12.5px] font-semibold text-muted">{label}</div>
-            <div className="mt-1 font-mono text-[28px] font-bold">{value}</div>
+            <div className="mt-1 font-mono text-[28px] font-semibold">{value}</div>
           </div>
         ))}
       </div>
@@ -104,7 +104,7 @@ function Dashboard({ onLock }: { onLock(): void }) {
         <p className="mb-4 text-sm text-muted">
           {storage ? `${mb(storage.used)} stored by this app in this browser (offline cache included).` : "Storage estimate not available in this browser."}
         </p>
-        <button className="btn" onClick={() => exportJson(snippets)}><Icon name="download" size={16} /> Export vault (JSON)</button>
+        <button className="btn" onClick={() => exportJson(snippets)}><Icon name="download" size={16} /> Export library (JSON)</button>
       </div>
 
       <div className="mt-4 rounded-card border border-line bg-surface p-5">
@@ -114,7 +114,7 @@ function Dashboard({ onLock }: { onLock(): void }) {
             <Icon name="link" size={16} /> Firebase console
           </a>
         </div>
-        <p className="mb-4 text-sm text-muted">Every account that has opened SnippetVault, most recent activity first.</p>
+        <p className="mb-4 text-sm text-muted">Every account that has opened Kept, most recent activity first.</p>
         <UsersTable />
       </div>
     </div>
@@ -123,7 +123,7 @@ function Dashboard({ onLock }: { onLock(): void }) {
 
 /** Demo-only rows so /admin?demo=1 shows the table without a Firebase project. */
 const DEMO_USERS: UserProfile[] = [
-  { uid: "demo-1", email: "demo@snippetvault.dev", displayName: "Demo User", photoURL: null, provider: "password", lastSeen: new Date().toISOString() },
+  { uid: "demo-1", email: "demo@kept.dev", displayName: "Demo User", photoURL: null, provider: "password", lastSeen: new Date().toISOString() },
   { uid: "demo-2", email: "grace@example.com", displayName: "Grace Hopper", photoURL: null, provider: "google.com", lastSeen: new Date(Date.now() - 3 * 3600e3).toISOString() },
   { uid: "demo-3", email: "ada@example.com", displayName: null, photoURL: null, provider: "password", lastSeen: new Date(Date.now() - 2 * 86400e3).toISOString() },
 ];
@@ -170,7 +170,7 @@ function UsersTable() {
     <div className="overflow-x-auto">
       <table className="w-full min-w-[560px] border-collapse text-sm">
         <thead>
-          <tr className="border-b border-line text-left text-[11px] font-bold uppercase tracking-[.1em] text-faint">
+          <tr className="border-b border-line text-left label-caps">
             <th className="py-2.5 pr-4 font-bold">User</th>
             <th className="py-2.5 pr-4 font-bold">Email</th>
             <th className="py-2.5 pr-4 font-bold">Sign-in</th>
@@ -205,7 +205,7 @@ function UsersTable() {
 function Card({ icon, title, text }: { icon: "lock"; title: string; text: string }) {
   return (
     <div className="mx-auto mt-10 max-w-[420px] rounded-3xl border border-dashed border-line-strong bg-surface px-6 py-14 text-center">
-      <div className="mx-auto mb-4 grid size-[54px] place-items-center rounded-2xl bg-danger/15 text-danger"><Icon name={icon} size={26} /></div>
+      <div className="mx-auto mb-4 grid size-14 place-items-center rounded-2xl bg-danger-soft text-danger-text"><Icon name={icon} size={26} /></div>
       <h1 className="mb-1.5 text-[22px] font-bold tracking-tight">{title}</h1>
       <p className="text-muted">{text}</p>
     </div>

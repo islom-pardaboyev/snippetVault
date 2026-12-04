@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="https://unpkg.com/lucide-static@0.460.0/font/lucide.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:oklch(0.165 0.006 75);-webkit-font-smoothing:antialiased}
+:root,[data-theme="dark"]{--bg:oklch(0.165 0.006 75);--surface:oklch(0.2 0.007 75);--surface-2:oklch(0.24 0.008 75);--surface-3:oklch(0.285 0.009 75);--field:oklch(0.185 0.006 75);--line:oklch(0.27 0.008 75);--line-strong:oklch(0.35 0.01 75);--text:oklch(0.96 0.005 85);--muted:oklch(0.74 0.01 80);--faint:oklch(0.58 0.01 80);--accent:oklch(0.75 0.16 52);--accent-hover:oklch(0.8 0.15 52);--accent-ink:oklch(0.2 0.03 52);--accent-soft:oklch(0.75 0.16 52 / .14);--accent-ring:oklch(0.75 0.16 52 / .3);--ok:oklch(0.76 0.15 150);--ok-soft:oklch(0.76 0.15 150 / .14);--warn:oklch(0.82 0.14 85);--warn-soft:oklch(0.82 0.14 85 / .14);--info:oklch(0.74 0.12 245);--info-soft:oklch(0.74 0.12 245 / .15);--danger:oklch(0.7 0.18 25);--danger-soft:oklch(0.7 0.18 25 / .14);--danger-text:oklch(0.8 0.13 25);--code-bg:oklch(0.15 0.006 75);--shadow:0 18px 44px -12px oklch(0 0 0 / .6),0 2px 8px oklch(0 0 0 / .3);--t-kw:oklch(0.77 0.13 320);--t-str:oklch(0.81 0.12 140);--t-num:oklch(0.81 0.12 60);--t-fn:oklch(0.8 0.11 235);--t-type:oklch(0.82 0.1 185);--t-com:oklch(0.57 0.01 80);--t-text:oklch(0.9 0.008 85);--t-punct:oklch(0.66 0.01 80)}
+[data-theme="light"]{--bg:oklch(0.975 0.005 85);--surface:oklch(0.997 0.002 85);--surface-2:oklch(0.955 0.006 85);--surface-3:oklch(0.925 0.008 85);--field:oklch(0.997 0.002 85);--line:oklch(0.91 0.007 85);--line-strong:oklch(0.85 0.01 85);--text:oklch(0.22 0.012 70);--muted:oklch(0.46 0.012 70);--faint:oklch(0.6 0.01 70);--accent:oklch(0.72 0.17 50);--accent-hover:oklch(0.67 0.17 50);--accent-ink:oklch(0.19 0.03 50);--accent-soft:oklch(0.72 0.17 50 / .13);--accent-ring:oklch(0.72 0.17 50 / .28);--ok:oklch(0.6 0.15 150);--ok-soft:oklch(0.6 0.15 150 / .12);--warn:oklch(0.68 0.15 75);--warn-soft:oklch(0.75 0.15 80 / .16);--info:oklch(0.56 0.14 245);--info-soft:oklch(0.56 0.14 245 / .1);--danger:oklch(0.58 0.2 25);--danger-soft:oklch(0.58 0.2 25 / .1);--danger-text:oklch(0.5 0.19 25);--code-bg:oklch(0.968 0.006 85);--shadow:0 18px 44px -14px oklch(0.3 0.02 70 / .22),0 2px 6px oklch(0.3 0.02 70 / .08);--t-kw:oklch(0.5 0.17 320);--t-str:oklch(0.5 0.13 145);--t-num:oklch(0.56 0.14 55);--t-fn:oklch(0.5 0.14 250);--t-type:oklch(0.5 0.1 190);--t-com:oklch(0.62 0.01 80);--t-text:oklch(0.28 0.012 70);--t-punct:oklch(0.5 0.01 70)}
+input::placeholder{color:var(--faint)}
+a{color:var(--accent);text-decoration:none}a:hover{color:var(--accent-hover);text-decoration:underline}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.95) translateY(6px)}to{opacity:1;transform:none}}
+@keyframes toastIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes drain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:none}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@keyframes indet{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</helmet>
+<div data-theme="{{ theme }}" style="min-height:100vh;background:var(--bg);color:var(--text);font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.5;transition:background .3s,color .3s">
+
+<header style="position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 32px;background:var(--bg);border-bottom:1px solid var(--line)">
+  <span style="width:30px;height:30px;border-radius:9px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:'Geist Mono',monospace;font-weight:600;font-size:13px">{ }</span>
+  <span style="font-size:17px;font-weight:700;letter-spacing:-0.03em">Kept</span><span style="color:var(--faint)">/</span><span style="color:var(--muted)">Design system</span>
+  <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+    <a href="Kept App.dc.html" style="display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line-strong);color:var(--text);font-weight:600;font-size:13px">Open the app<i class="icon-arrow-up-right" style="font-size:14px"></i></a>
+    <button onClick="{{ toggleTheme }}" aria-label="Toggle theme" style="display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer"><i class="{{ themeIcon }}" style="font-size:15px"></i>{{ themeLabel }}</button>
+  </div>
+</header>
+
+<div style="max-width:1120px;margin:0 auto;padding:48px 32px 96px;display:flex;flex-direction:column;gap:64px">
+
+<section style="display:flex;flex-direction:column;gap:18px;animation:rise .5s both">
+  <span style="font-family:'Geist Mono',monospace;font-size:12px;color:var(--accent)">v1.0 · Kept UI</span>
+  <h1 style="margin:0;font-size:clamp(36px,5vw,56px);line-height:1.02;letter-spacing:-0.05em;font-weight:700;max-width:16ch">Quiet tools for the code you keep.</h1>
+  <p style="margin:0;max-width:62ch;color:var(--muted);font-size:16px;text-wrap:pretty">Kept is the new name and look for SnippetVault. Warm neutrals keep the interface calm so your code stays the loudest thing on screen. One orange accent marks what you can do next. Every state, including success, warning and error, has a clear colour, icon and plain-language message.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <sc-for list="{{ principles }}" as="p"><div style="flex:1;min-width:200px;padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:6px"><i class="{{ p.icon }}" style="font-size:18px;color:var(--accent)"></i><strong style="font-weight:600">{{ p.t }}</strong><span style="color:var(--muted);font-size:13px">{{ p.d }}</span></div></sc-for>
+  </div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:20px">
+  <div style="display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px"><span style="font-family:'Geist Mono',monospace;font-size:12px;color:var(--faint)">01</span><h2 style="margin:0;font-size:22px;letter-spacing:-0.03em;font-weight:650">Colour</h2><span style="margin-left:auto;color:var(--muted);font-size:13px">Switch the theme above to see both palettes</span></div>
+  <div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
+    <sc-for list="{{ neutrals }}" as="c"><div style="border-radius:12px;border:1px solid var(--line);overflow:hidden;background:var(--surface)"><div style="height:64px;background:{{ c.v }};border-bottom:1px solid var(--line)"></div><div style="padding:10px 12px"><div style="font-weight:600;font-size:13px">{{ c.n }}</div><div style="font-family:'Geist Mono',monospace;font-size:11.5px;color:var(--faint)">{{ c.t }}</div><div style="font-size:12px;color:var(--muted);margin-top:2px">{{ c.u }}</div></div></div></sc-for>
+  </div>
+  <div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
+    <sc-for list="{{ semantics }}" as="c"><div style="padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:flex;gap:12px;align-items:center"><span style="width:44px;height:44px;border-radius:11px;background:{{ c.v }};flex-shrink:0;display:grid;place-items:center;color:{{ c.ink }}"><i class="{{ c.icon }}" style="font-size:19px"></i></span><div><div style="font-weight:600;font-size:13.5px">{{ c.n }}</div><div style="font-size:12px;color:var(--muted)">{{ c.u }}</div></div></div></sc-for>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span style="font-size:12.5px;color:var(--muted);margin-right:6px">Syntax tokens</span><sc-for list="{{ syntax }}" as="s"><span style="display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:8px;background:var(--code-bg);border:1px solid var(--line);font-family:'Geist Mono',monospace;font-size:12px;color:{{ s.v }}">{{ s.n }}</span></sc-for></div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:20px">
+  <div style="display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px"><span style="font-family:'Geist Mono',monospace;font-size:12px;color:var(--faint)">02</span><h2 style="margin:0;font-size:22px;letter-spacing:-0.03em;font-weight:650">Typography</h2><span style="margin-left:auto;color:var(--muted);font-size:13px">Geist for UI · Geist Mono for code &amp; keys</span></div>
+  <div style="border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden">
+    <sc-for list="{{ typeScale }}" as="ty"><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:16px;padding:16px 20px;border-bottom:1px solid var(--line)"><span style="width:120px;flex-shrink:0;font-family:'Geist Mono',monospace;font-size:11.5px;color:var(--faint)">{{ ty.spec }}</span><span style="flex:1;min-width:220px;font-size:{{ ty.size }};font-weight:{{ ty.w }};letter-spacing:{{ ty.ls }};font-family:{{ ty.ff }};line-height:1.2;color:{{ ty.c }}">{{ ty.sample }}</span></div></sc-for>
+  </div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:20px">
+  <div style="display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px"><span style="font-family:'Geist Mono',monospace;font-size:12px;color:var(--faint)">03</span><h2 style="margin:0;font-size:22px;letter-spacing:-0.03em;font-weight:650">Buttons</h2><span style="margin-left:auto;color:var(--muted);font-size:13px">One primary action per view</span></div>
+  <div style="padding:24px;border-radius:14px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:20px">
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <button style="display:flex;align-items:center;gap:7px;height:38px;padding:0 16px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:600;font-size:13.5px;cursor:pointer;transition:background .15s,transform .1s" style-hover="background:var(--accent-hover)" style-active="transform:scale(.97)"><i class="icon-plus" style="font-size:16px"></i>Primary</button>
+      <button style="display:flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font:inherit;font-weight:600;font-size:13.5px;cursor:pointer;transition:background .15s,transform .1s" style-hover="background:var(--surface-2)" style-active="transform:scale(.97)"><i class="icon-pencil" style="font-size:15px"></i>Secondary</button>
+      <button style="display:flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:10px;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;font-size:13.5px;cursor:pointer;transition:background .15s,color .15s" style-hover="background:var(--surface-2);color:var(--text)">Ghost</button>
+      <button style="display:flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:10px;border:1px solid transparent;background:var(--danger-soft);color:var(--danger-text);font:inherit;font-weight:600;font-size:13.5px;cursor:pointer" style-hover="border-color:var(--danger)"><i class="icon-trash-2" style="font-size:15px"></i>Danger soft</button>
+      <button style="height:38px;padding:0 14px;border-radius:10px;border:0;background:var(--danger);color:white;font:inherit;font-weight:600;font-size:13.5px;cursor:pointer" style-hover="filter:brightness(1.08)">Danger confirm</button>
+      <button style="width:38px;height:38px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);cursor:pointer;display:grid;place-items:center" aria-label="Icon button" style-hover="background:var(--surface-2)"><i class="icon-star" style="font-size:16px"></i></button>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <button onClick="{{ fakeLoad }}" style="display:flex;align-items:center;gap:7px;height:38px;padding:0 16px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:600;font-size:13.5px;cursor:pointer;min-width:132px;justify-content:center"><i class="{{ loadIcon }}" style="font-size:16px;display:inline-block;animation:{{ loadAnim }}"></i>{{ loadLabel }}</button>
+      <button onClick="{{ fakeCopy }}" style="display:flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:10px;border:1px solid {{ copyBorder }};background:{{ copyBg }};color:{{ copyFg }};font:inherit;font-weight:600;font-size:13.5px;cursor:pointer;transition:all .2s"><i class="{{ copyIcon }}" style="font-size:15px"></i>{{ copyLabel }}</button>
+      <button disabled="{{ true }}" style="height:38px;padding:0 16px;border-radius:10px;border:0;background:var(--surface-3);color:var(--faint);font:inherit;font-weight:600;font-size:13.5px;cursor:not-allowed">Disabled</button>
+      <button style="height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font:inherit;font-weight:600;font-size:12.5px;cursor:pointer">Small</button>
+      <button style="height:44px;padding:0 20px;border-radius:11px;border:0;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:650;font-size:14.5px;cursor:pointer">Large</button>
+    </div>
+    <p style="margin:0;font-size:12.5px;color:var(--muted)">Click “Save snippet” and “Copy” to see the loading and success states. Heights: 30 / 38 / 44px · radius 8–11px · press scales to 97%.</p>
+  </div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:20px">
+  <div style="display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px"><span style="font-family:'Geist Mono',monospace;font-size:12px;color:var(--faint)">04</span><h2 style="margin:0;font-size:22px;letter-spacing:-0.03em;font-weight:650">Inputs &amp; validation</h2><span style="margin-left:auto;color:var(--muted);font-size:13px">Errors say what to do, not just what's wrong</span></div>
+  <div style="display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+    <div style="padding:20px;border-radius:14px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:6px">
+      <span style="font-size:13px;font-weight:500">Default</span>
+      <input placeholder="Snippet title" style="height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line-strong);background:var(--field);color:var(--text);font:inherit;outline:none;transition:border-color .15s,box-shadow .15s" style-focus="border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)">
+      <span style="font-size:12.5px;color:var(--faint)">Helper text sits here in a quiet tone.</span>
+    </div>
+    <div style="padding:20px;border-radius:14px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:6px">
+      <span style="font-size:13px;font-weight:500">Live validation — type an email</span>
+      <input value="{{ demoEmail }}" onChange="{{ onDemoEmail }}" placeholder="you@company.com" style="height:42px;padding:0 12px;border-radius:10px;border:1px solid {{ emailBorder }};background:var(--field);color:var(--text);font:inherit;outline:none;transition:border-color .15s,box-shadow .15s" style-focus="box-shadow:0 0 0 3px var(--accent-ring)">
+      <span style="display:flex;gap:6px;align-items:center;font-size:12.5px;color:{{ emailMsgColor }};animation:fadeIn .2s"><i class="{{ emailMsgIcon }}"></i>{{ emailMsg }}</span>
+    </div>
+    <div style="padding:20px;border-radius:14px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:6px">
+      <span style="font-size:13px;font-weight:500">Search</span>
+      <div style="position:relative"><i class="icon-search" style="position:absolute;left:12px;top:12px;color:var(--faint);font-size:16px"></i><input placeholder="Search snippets, tags, code…" style="width:100%;height:42px;padding:0 40px 0 38px;border-radius:10px;border:1px solid var(--line-strong);background:var(--field);color:var(--text);font:inherit;outline:none" style-focus="border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)"><span style="position:absolute;right:10px;top:11px;font-family:'Geist Mono',monospace;font-size:11px;padding:1px 6px;border:1px solid var(--line-strong);border-radius:5px;color:var(--faint)">/</span></div>
+      <span style="font-size:12.5px;color:var(--faint)">Keyboard hints are shown inline in mono.</span>
+    </div>
+  </div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:20px">
+  <div style="display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px"><span style="font-family:'Geist Mono',monospace;font-size:12px;color:var(--faint)">05</span><h2 style="margin:0;font-size:22px;letter-spacing:-0.03em;font-weight:650">Controls, chips &amp; badges</h2></div>
+  <div style="padding:24px;border-radius:14px;border:1px solid var(--line);background:var(--surface);display:flex;flex-wrap:wrap;gap:32px">
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:12px;color:var(--faint);font-weight:600;letter-spacing:.1em;text-transform:uppercase">Switch</span>
+      <div style="display:flex;align-items:center;gap:10px"><button onClick="{{ flip }}" role="switch" aria-label="Demo switch" style="width:42px;height:24px;border-radius:999px;border:0;padding:2px;background:{{ swTrack }};cursor:pointer;transition:background .2s;display:flex"><span style="width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 1px 3px oklch(0 0 0 / .3);transition:transform .25s cubic-bezier(.3,1.4,.5,1);transform:{{ swKnob }}"></span></button><span style="color:var(--muted)">{{ swLabel }}</span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:12px;color:var(--faint);font-weight:600;letter-spacing:.1em;text-transform:uppercase">Segmented</span>
+      <div style="display:flex;gap:2px;padding:3px;border-radius:11px;background:var(--surface-2);border:1px solid var(--line)"><sc-for list="{{ segs }}" as="s"><button onClick="{{ s.onClick }}" style="height:30px;padding:0 12px;border-radius:8px;border:0;background:{{ s.bg }};color:{{ s.fg }};box-shadow:{{ s.sh }};font:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s">{{ s.label }}</button></sc-for></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:12px;color:var(--faint);font-weight:600;letter-spacing:.1em;text-transform:uppercase">Filter chips</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ chips }}" as="c"><button onClick="{{ c.onClick }}" style="display:flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:999px;border:1px solid {{ c.border }};background:{{ c.bg }};color:{{ c.fg }};font:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s"><span style="width:7px;height:7px;border-radius:50%;background:{{ c.dot }}"></span>{{ c.name }}</button></sc-for></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:12px;color:var(--faint);font-weight:600;letter-spacing:.1em;text-transform:uppercase">Tags &amp; status</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <span style="display:flex;align-items:center;gap:4px;height:26px;padding:0 4px 0 9px;border-radius:7px;background:var(--accent-soft);font-size:12.5px;font-weight:500">#react<i class="icon-x" style="font-size:11px;padding:3px;color:var(--muted)"></i></span>
+        <span style="display:flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line);font-size:12.5px;color:var(--muted)"><span style="width:7px;height:7px;border-radius:50%;background:var(--ok)"></span>Synced</span>
+        <span style="display:flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line);font-size:12.5px;color:var(--muted)"><span style="width:7px;height:7px;border-radius:50%;background:var(--warn)"></span>Offline</span>
+        <span style="font-family:'Geist Mono',monospace;font-size:11px;padding:1px 6px;border:1px solid var(--line-strong);border-radius:5px;color:var(--muted)">⌘ K</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:20px">
+  <div style="display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px"><span style="font-family:'Geist Mono',monospace;font-size:12px;color:var(--faint)">06</span><h2 style="margin:0;font-size:22px;letter-spacing:-0.03em;font-weight:650">Alerts</h2><span style="margin-left:auto;color:var(--muted);font-size:13px">Inline banners — stay until resolved</span></div>
+  <div style="display:grid;gap:12px">
+    <sc-for list="{{ banners }}" as="b">
+      <div role="status" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 16px;border-radius:12px;background:{{ b.soft }};border:1px solid {{ b.color }}">
+        <i class="{{ b.icon }}" style="color:{{ b.color }};font-size:18px"></i>
+        <div style="flex:1;min-width:220px"><strong style="font-weight:600">{{ b.title }}</strong> <span style="color:var(--muted)">{{ b.body }}</span></div>
+        <sc-if value="{{ b.action }}"><button style="height:30px;padding:0 12px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer">{{ b.action }}</button></sc-if>
+      </div>
+    </sc-for>
+  </div>
+  <div style="display:flex;align-items:baseline;gap:12px;margin-top:12px"><h3 style="margin:0;font-size:16px;font-weight:650">Toasts</h3><span style="color:var(--muted);font-size:13px">Short-lived feedback after an action. Press a button to try them.</span></div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px">
+    <sc-for list="{{ toastBtns }}" as="tb"><button onClick="{{ tb.onClick }}" style="display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font:inherit;font-weight:600;font-size:13.5px;cursor:pointer;transition:background .15s,transform .1s" style-hover="background:var(--surface-2)" style-active="transform:scale(.97)"><span style="width:8px;height:8px;border-radius:50%;background:{{ tb.color }}"></span>{{ tb.label }}</button></sc-for>
+    <button onClick="{{ openModal }}" style="display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font:inherit;font-weight:600;font-size:13.5px;cursor:pointer" style-hover="background:var(--surface-2)"><i class="icon-app-window" style="font-size:15px"></i>Confirm modal</button>
+  </div>
+  <div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));font-size:13px;color:var(--muted)">
+    <div style="padding:14px;border-radius:12px;border:1px solid var(--line)"><strong style="color:var(--text);font-weight:600;display:block;margin-bottom:4px">Toast</strong>Confirms an action (copied, saved). Auto-hides after 4s; a bar shows time left. Undo for destructive actions.</div>
+    <div style="padding:14px;border-radius:12px;border:1px solid var(--line)"><strong style="color:var(--text);font-weight:600;display:block;margin-bottom:4px">Banner</strong>A state that lasts, like offline or validation summary. Sits in the page and stays until it's resolved.</div>
+    <div style="padding:14px;border-radius:12px;border:1px solid var(--line)"><strong style="color:var(--text);font-weight:600;display:block;margin-bottom:4px">Modal</strong>Only for decisions that can't be undone. The title asks the question; the button repeats the verb.</div>
+  </div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:20px">
+  <div style="display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px"><span style="font-family:'Geist Mono',monospace;font-size:12px;color:var(--faint)">07</span><h2 style="margin:0;font-size:22px;letter-spacing:-0.03em;font-weight:650">Loading &amp; empty states</h2></div>
+  <div style="display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+    <div style="padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:12px;min-height:220px">
+      <span style="width:40%;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--surface-2),var(--surface-3),var(--surface-2));background-size:200% 100%;animation:shimmer 1.4s linear infinite"></span>
+      <span style="width:75%;height:18px;border-radius:6px;background:linear-gradient(90deg,var(--surface-2),var(--surface-3),var(--surface-2));background-size:200% 100%;animation:shimmer 1.4s linear infinite"></span>
+      <span style="flex:1;border-radius:10px;background:linear-gradient(90deg,var(--surface-2),var(--surface-3),var(--surface-2));background-size:200% 100%;animation:shimmer 1.4s linear infinite"></span>
+      <span style="font-size:12px;color:var(--faint)">Skeleton — mirrors the card shape so nothing jumps when data arrives.</span>
+    </div>
+    <div style="padding:20px;border-radius:14px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:18px;justify-content:center">
+      <div style="display:flex;align-items:center;gap:10px;color:var(--muted)"><i class="icon-loader-circle" style="font-size:20px;color:var(--accent);display:inline-block;animation:spin .8s linear infinite"></i>Spinner — inside buttons and short waits</div>
+      <div style="display:flex;flex-direction:column;gap:6px"><div style="height:4px;border-radius:2px;background:var(--surface-3);overflow:hidden"><div style="width:40%;height:100%;border-radius:2px;background:var(--accent);animation:indet 1.3s ease-in-out infinite"></div></div><span style="font-size:12.5px;color:var(--muted)">Indeterminate bar — syncing, importing</span></div>
+      <div style="display:flex;align-items:center;gap:8px;color:var(--muted)"><span style="width:7px;height:7px;border-radius:50%;background:var(--info);animation:pop 1s ease infinite"></span>Pulse dot — live status</div>
+    </div>
+    <div style="border:1.5px dashed var(--line-strong);border-radius:14px;background:var(--surface);padding:28px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px">
+      <span style="width:48px;height:48px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;margin-bottom:4px"><i class="icon-search-x" style="font-size:22px"></i></span>
+      <strong style="font-size:16px;font-weight:650">Nothing matches</strong>
+      <span style="color:var(--muted);font-size:13px;max-width:32ch">Empty states explain why it's empty and offer one clear next step.</span>
+      <button style="margin-top:6px;height:34px;padding:0 14px;border-radius:9px;border:0;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:600;font-size:13px;cursor:pointer">Clear filters</button>
+    </div>
+  </div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:20px">
+  <div style="display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px"><span style="font-family:'Geist Mono',monospace;font-size:12px;color:var(--faint)">08</span><h2 style="margin:0;font-size:22px;letter-spacing:-0.03em;font-weight:650">Snippet card &amp; code</h2></div>
+  <div style="display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+    <article style="cursor:pointer;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--surface);transition:transform .2s,border-color .2s,box-shadow .2s" style-hover="transform:translateY(-3px);border-color:var(--line-strong);box-shadow:var(--shadow)">
+      <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);font-weight:500"><span style="width:8px;height:8px;border-radius:50%;background:oklch(0.7 0.14 150)"></span>Bash<span style="color:var(--faint)">·</span><i class="icon-folder" style="font-size:13px"></i>DevOps<i class="icon-star" style="margin-left:auto;font-size:16px;color:oklch(0.82 0.15 85)"></i></div>
+      <h3 style="margin:0;font-size:16px;font-weight:650;letter-spacing:-0.02em">Undo the last git commit</h3>
+      <p style="margin:-4px 0 0;font-size:13px;color:var(--muted)">Take back the last commit while keeping your changes.</p>
+      <div style="border-radius:10px;border:1px solid var(--line);background:var(--code-bg);padding:10px 12px;font-family:'Geist Mono',monospace;font-size:12px;line-height:1.65;white-space:pre"><span style="color:var(--t-com)"># keep the changes staged</span>
+<span style="color:var(--t-text)">git reset </span><span style="color:var(--t-punct)">--</span><span style="color:var(--t-text)">soft HEAD</span><span style="color:var(--t-punct)">~</span><span style="color:var(--t-num)">1</span></div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--faint)"><span style="color:var(--muted)">#git</span><span>2d ago</span><span style="margin-left:auto;display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font-weight:600"><i class="icon-copy" style="font-size:13px"></i>Copy</span></div>
+    </article>
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:13.5px;color:var(--muted)">
+      <div style="display:flex;gap:10px"><span style="font-family:'Geist Mono',monospace;color:var(--accent)">1</span>Language dot + name first, so you can scan by language.</div>
+      <div style="display:flex;gap:10px"><span style="font-family:'Geist Mono',monospace;color:var(--accent)">2</span>Title in plain words, with a one-line “why” underneath.</div>
+      <div style="display:flex;gap:10px"><span style="font-family:'Geist Mono',monospace;color:var(--accent)">3</span>A real code preview with a fade, so you recognise it before opening.</div>
+      <div style="display:flex;gap:10px"><span style="font-family:'Geist Mono',monospace;color:var(--accent)">4</span>Copy is always one click. It turns green and says “Copied” to confirm.</div>
+      <div style="display:flex;gap:10px"><span style="font-family:'Geist Mono',monospace;color:var(--accent)">5</span>Hover lifts the card 3px. That's the only decoration.</div>
+    </div>
+  </div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:20px">
+  <div style="display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px"><span style="font-family:'Geist Mono',monospace;font-size:12px;color:var(--faint)">09</span><h2 style="margin:0;font-size:22px;letter-spacing:-0.03em;font-weight:650">Motion</h2><span style="margin-left:auto;color:var(--muted);font-size:13px">Fast, purposeful, off for reduced-motion</span></div>
+  <div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
+    <sc-for list="{{ motion }}" as="mo"><button onClick="{{ replay }}" style="text-align:left;padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:12px" style-hover="border-color:var(--line-strong)">
+      <div style="height:56px;border-radius:10px;background:var(--surface-2);display:grid;place-items:center;overflow:hidden"><span style="width:28px;height:28px;border-radius:8px;background:var(--accent);animation:{{ mo.anim }}"></span></div>
+      <div><div style="font-weight:600">{{ mo.name }}</div><div style="font-family:'Geist Mono',monospace;font-size:11.5px;color:var(--faint)">{{ mo.spec }}</div><div style="font-size:12.5px;color:var(--muted);margin-top:4px">{{ mo.use }}</div></div>
+    </button></sc-for>
+  </div>
+  <span style="font-size:12.5px;color:var(--faint)">Click any tile to replay.</span>
+</section>
+</div>
+
+<sc-if value="{{ modalOpen }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeModal }}" style="position:fixed;inset:0;z-index:50;background:oklch(0.1 0.01 70 / .55);backdrop-filter:blur(3px);display:grid;place-items:center;padding:20px;animation:fadeIn .2s both">
+    <div onClick="{{ stop }}" role="dialog" style="width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line-strong);border-radius:20px;box-shadow:var(--shadow);padding:24px;display:flex;flex-direction:column;gap:16px;animation:scaleIn .28s cubic-bezier(.2,.9,.3,1.15) both">
+      <span style="width:44px;height:44px;border-radius:12px;background:var(--danger-soft);color:var(--danger);display:grid;place-items:center"><i class="icon-trash-2" style="font-size:21px"></i></span>
+      <div><h2 style="margin:0 0 6px;font-size:18px;font-weight:650;letter-spacing:-0.02em">Delete “useDebounce hook”?</h2><p style="margin:0;color:var(--muted)">You can undo this for a few seconds right after. After that it's gone.</p></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end"><button onClick="{{ closeModal }}" style="height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font:inherit;font-weight:600;cursor:pointer">Cancel</button><button onClick="{{ confirmModal }}" style="height:38px;padding:0 16px;border-radius:10px;border:0;background:var(--danger);color:white;font:inherit;font-weight:600;cursor:pointer">Delete snippet</button></div>
+    </div>
+  </div>
+</sc-if>
+
+<div aria-live="polite" style="position:fixed;right:20px;bottom:20px;z-index:60;display:flex;flex-direction:column;gap:10px;width:min(370px,calc(100vw - 40px));pointer-events:none">
+  <sc-for list="{{ toasts }}" as="t" hint-placeholder-count="0">
+    <div style="pointer-events:auto;position:relative;overflow:hidden;display:flex;gap:12px;align-items:flex-start;padding:14px 12px 16px 14px;background:var(--surface);border:1px solid var(--line-strong);border-radius:14px;box-shadow:var(--shadow);animation:toastIn .38s cubic-bezier(.2,.9,.3,1.2) both">
+      <span style="width:30px;height:30px;border-radius:9px;flex-shrink:0;display:grid;place-items:center;background:{{ t.soft }};color:{{ t.color }}"><i class="{{ t.icon }}" style="font-size:16px"></i></span>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding-top:4px"><strong style="font-size:13.5px;font-weight:600">{{ t.title }}</strong><span style="font-size:13px;color:var(--muted)">{{ t.msg }}</span></div>
+      <sc-if value="{{ t.actionLabel }}"><button onClick="{{ t.onClose }}" style="flex-shrink:0;height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--text);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer">{{ t.actionLabel }}</button></sc-if>
+      <button onClick="{{ t.onClose }}" aria-label="Dismiss" style="flex-shrink:0;width:26px;height:26px;border:0;border-radius:7px;background:transparent;color:var(--faint);cursor:pointer;display:grid;place-items:center"><i class="icon-x" style="font-size:14px"></i></button>
+      <span style="position:absolute;left:0;bottom:0;height:3px;width:100%;background:{{ t.color }};opacity:.75;transform-origin:left;animation:drain 4.2s linear forwards"></span>
+    </div>
+  </sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const TOAST = {
+  success: { icon: 'icon-circle-check', color: 'var(--ok)', soft: 'var(--ok-soft)', title: 'Copied to clipboard', msg: '11 lines of TypeScript — paste it anywhere.' },
+  info: { icon: 'icon-info', color: 'var(--info)', soft: 'var(--info-soft)', title: 'Snippet deleted', msg: '“useDebounce hook” was removed.', actionLabel: 'Undo' },
+  warning: { icon: 'icon-triangle-alert', color: 'var(--warn)', soft: 'var(--warn-soft)', title: 'Up to 5 tags', msg: 'Remove one to add another.' },
+  error: { icon: 'icon-circle-alert', color: 'var(--danger)', soft: 'var(--danger-soft)', title: 'Sync failed', msg: 'We couldn\'t reach the server. Your work is safe on this device.', actionLabel: 'Retry' }
+};
+class Component extends DCLogic {
+  state = { theme: (() => { try { return localStorage.getItem('kept-theme') || 'dark'; } catch (e) { return 'dark'; } })(), toasts: [], modal: false, loading: false, copied: false, email: '', sw: true, seg: 'grid', chip: 'ts', replayKey: 0 };
+  toast(type, title, msg) {
+    const id = Date.now() + Math.random();
+    this.setState(s => ({ toasts: [...s.toasts, { id, type, title, msg }].slice(-4) }));
+    setTimeout(() => this.setState(s => ({ toasts: s.toasts.filter(t => t.id !== id) })), 4200);
+  }
+  renderVals() {
+    const st = this.state, T = this;
+    const e = st.email.trim(), ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+    const seg = on => ({ bg: on ? 'var(--surface)' : 'transparent', fg: on ? 'var(--text)' : 'var(--muted)', sh: on ? '0 1px 3px oklch(0 0 0 / .2)' : 'none' });
+    const r = st.replayKey % 2 ? 'b' : 'a';
+    return {
+      theme: st.theme, themeIcon: st.theme === 'dark' ? 'icon-sun' : 'icon-moon', themeLabel: st.theme === 'dark' ? 'Light' : 'Dark',
+      toggleTheme: () => { const t = st.theme === 'dark' ? 'light' : 'dark'; T.setState({ theme: t }); try { localStorage.setItem('kept-theme', t); } catch (x) {} },
+      principles: [
+        { icon: 'icon-eye', t: 'Clear at a glance', d: 'Plain words, visible labels, one primary action per screen.' },
+        { icon: 'icon-zap', t: 'Fast by default', d: 'Keyboard shortcuts, one-click copy, instant search.' },
+        { icon: 'icon-shield-check', t: 'Safe to explore', d: 'Undo after delete, confirm before anything permanent.' }
+      ],
+      neutrals: [
+        { n: 'Background', t: '--bg', v: 'var(--bg)', u: 'Page canvas' },
+        { n: 'Surface', t: '--surface', v: 'var(--surface)', u: 'Cards, sidebar' },
+        { n: 'Surface 2', t: '--surface-2', v: 'var(--surface-2)', u: 'Hover, segments' },
+        { n: 'Code', t: '--code-bg', v: 'var(--code-bg)', u: 'Code blocks' },
+        { n: 'Line', t: '--line-strong', v: 'var(--line-strong)', u: 'Borders, inputs' },
+        { n: 'Text', t: '--text', v: 'var(--text)', u: 'Headings, body' },
+        { n: 'Muted', t: '--muted', v: 'var(--muted)', u: 'Secondary text' },
+        { n: 'Accent', t: '--accent', v: 'var(--accent)', u: 'Primary action, focus' }
+      ],
+      semantics: [
+        { n: 'Success', v: 'var(--ok-soft)', ink: 'var(--ok)', icon: 'icon-circle-check', u: 'Saved, copied, synced' },
+        { n: 'Info', v: 'var(--info-soft)', ink: 'var(--info)', icon: 'icon-info', u: 'Tips, neutral updates' },
+        { n: 'Warning', v: 'var(--warn-soft)', ink: 'var(--warn)', icon: 'icon-triangle-alert', u: 'Offline, limits reached' },
+        { n: 'Danger', v: 'var(--danger-soft)', ink: 'var(--danger)', icon: 'icon-circle-alert', u: 'Errors, deleting' }
+      ],
+      syntax: [{ n: 'keyword', v: 'var(--t-kw)' }, { n: 'string', v: 'var(--t-str)' }, { n: 'function', v: 'var(--t-fn)' }, { n: 'number', v: 'var(--t-num)' }, { n: 'Type', v: 'var(--t-type)' }, { n: '// comment', v: 'var(--t-com)' }],
+      typeScale: [
+        { spec: 'Display 44/700', size: '44px', w: 700, ls: '-0.045em', ff: "'Geist',sans-serif", c: 'var(--text)', sample: 'Found in a keystroke' },
+        { spec: 'H1 30/700', size: '30px', w: 700, ls: '-0.04em', ff: "'Geist',sans-serif", c: 'var(--text)', sample: 'All snippets' },
+        { spec: 'H3 16/650', size: '16px', w: 650, ls: '-0.02em', ff: "'Geist',sans-serif", c: 'var(--text)', sample: 'Retry with exponential backoff' },
+        { spec: 'Body 14/400', size: '14px', w: 400, ls: '0', ff: "'Geist',sans-serif", c: 'var(--muted)', sample: 'Re-run a failing request a few times, waiting a little longer after each attempt.' },
+        { spec: 'Label 11/600 CAPS', size: '11px', w: 600, ls: '.1em', ff: "'Geist',sans-serif", c: 'var(--faint)', sample: 'LANGUAGES' },
+        { spec: 'Mono 13/400', size: '13px', w: 400, ls: '0', ff: "'Geist Mono',monospace", c: 'var(--t-text)', sample: 'git reset --soft HEAD~1' }
+      ],
+      fakeLoad: () => { if (st.loading) return; T.setState({ loading: true }); setTimeout(() => { T.setState({ loading: false }); T.toast('success', 'Snippet saved', 'It\'s synced and ready to copy.'); }, 1200); },
+      loadIcon: st.loading ? 'icon-loader-circle' : 'icon-check', loadAnim: st.loading ? 'spin .8s linear infinite' : 'none', loadLabel: st.loading ? 'Saving…' : 'Save snippet',
+      fakeCopy: () => { T.setState({ copied: true }); setTimeout(() => T.setState({ copied: false }), 1600); },
+      copyLabel: st.copied ? 'Copied' : 'Copy', copyIcon: st.copied ? 'icon-check' : 'icon-copy', copyBg: st.copied ? 'var(--ok-soft)' : 'var(--surface)', copyFg: st.copied ? 'var(--ok)' : 'var(--text)', copyBorder: st.copied ? 'var(--ok)' : 'var(--line-strong)',
+      demoEmail: st.email, onDemoEmail: ev => T.setState({ email: ev.target.value }),
+      emailBorder: !e ? 'var(--line-strong)' : ok ? 'var(--ok)' : 'var(--danger)',
+      emailMsg: !e ? 'We\'ll never share your email.' : ok ? 'Looks good' : 'Add an @ and a domain, like name@site.com',
+      emailMsgColor: !e ? 'var(--faint)' : ok ? 'var(--ok)' : 'var(--danger-text)', emailMsgIcon: !e ? 'icon-info' : ok ? 'icon-circle-check' : 'icon-circle-alert',
+      flip: () => T.setState({ sw: !st.sw }), swTrack: st.sw ? 'var(--accent)' : 'var(--surface-3)', swKnob: st.sw ? 'translateX(18px)' : 'none', swLabel: st.sw ? 'Line numbers on' : 'Line numbers off',
+      segs: [['grid', 'Grid'], ['list', 'List'], ['compact', 'Compact']].map(([id, label]) => ({ label, ...seg(st.seg === id), onClick: () => T.setState({ seg: id }) })),
+      chips: [['ts', 'TypeScript', 'oklch(0.68 0.13 245)'], ['py', 'Python', 'oklch(0.78 0.13 90)'], ['sh', 'Bash', 'oklch(0.7 0.14 150)']].map(([id, name, dot]) => ({ name, dot, onClick: () => T.setState({ chip: id }), bg: st.chip === id ? 'var(--text)' : 'var(--surface)', fg: st.chip === id ? 'var(--bg)' : 'var(--muted)', border: st.chip === id ? 'var(--text)' : 'var(--line)' })),
+      banners: [
+        { icon: 'icon-lightbulb', color: 'var(--info)', soft: 'var(--info-soft)', title: 'Quick tip:', body: 'press / to search and N to create a snippet.', action: '' },
+        { icon: 'icon-circle-check', color: 'var(--ok)', soft: 'var(--ok-soft)', title: 'Import complete.', body: '24 snippets were added to “Work API”.', action: 'View' },
+        { icon: 'icon-wifi-off', color: 'var(--warn)', soft: 'var(--warn-soft)', title: 'You\'re offline.', body: 'Changes are saved on this device and will sync when you reconnect.', action: 'Try again' },
+        { icon: 'icon-circle-alert', color: 'var(--danger)', soft: 'var(--danger-soft)', title: '2 fields need your attention.', body: 'They\'re highlighted below.', action: '' }
+      ],
+      toastBtns: ['success', 'info', 'warning', 'error'].map(k => ({ label: k[0].toUpperCase() + k.slice(1) + ' toast', color: TOAST[k].color, onClick: () => { const id = Date.now() + Math.random(); T.setState(s => ({ toasts: [...s.toasts, { id, type: k }].slice(-4) })); setTimeout(() => T.setState(s => ({ toasts: s.toasts.filter(t => t.id !== id) })), 4200); } })),
+      toasts: st.toasts.map(t => { const d = TOAST[t.type]; return { ...d, title: t.title || d.title, msg: t.msg || d.msg, actionLabel: t.title ? '' : (d.actionLabel || ''), onClose: () => T.setState(s => ({ toasts: s.toasts.filter(x => x.id !== t.id) })) }; }),
+      modalOpen: st.modal, openModal: () => T.setState({ modal: true }), closeModal: () => T.setState({ modal: false }), stop: ev => ev.stopPropagation(),
+      confirmModal: () => { T.setState({ modal: false }); T.toast('info', 'Snippet deleted', '“useDebounce hook” was removed.'); },
+      replay: () => T.setState({ replayKey: st.replayKey + 1 }),
+      motion: [
+        { name: 'Rise', spec: '350ms · ease-out · 8px', use: 'Pages and cards entering', anim: r === 'a' ? 'rise .45s both' : 'rise .45s .01s both' },
+        { name: 'Scale in', spec: '280ms · spring', use: 'Modals, tag chips', anim: r === 'a' ? 'scaleIn .4s cubic-bezier(.2,.9,.3,1.15) both' : 'scaleIn .4s .01s cubic-bezier(.2,.9,.3,1.15) both' },
+        { name: 'Pop', spec: '350ms · 1 → 1.35 → 1', use: 'Favorite star', anim: r === 'a' ? 'pop .5s ease' : 'pop .5s .01s ease' },
+        { name: 'Shake', spec: '400ms · ±5px', use: 'Error summary banners', anim: r === 'a' ? 'shake .45s both' : 'shake .45s .01s both' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

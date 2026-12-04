@@ -24,20 +24,20 @@ export function GroupEditDialog({ open, name, meta, onClose, onSave }: {
 
   return (
     <dialog ref={ref} onClose={onClose} onClick={(e) => { if (e.target === ref.current) onClose(); }}
-      className="m-auto w-[min(440px,calc(100vw-28px))] overflow-hidden rounded-[22px] border border-line-strong bg-surface p-0 text-ink shadow-[0_40px_100px_-20px_rgba(0,0,0,.7)]">
+      className="m-auto w-[min(440px,calc(100vw-28px))] dialog">
       <form className="p-6" onSubmit={(e) => { e.preventDefault(); if (n.trim()) onSave(n.trim(), { color: color || undefined, emoji: emoji || undefined }); }}>
-        <div className="mb-4 grid size-12 place-items-center rounded-2xl text-2xl" style={{ background: `${color || "var(--accent)"}26`, color: color || "var(--accent)" }}>
+        <div className="mb-4 grid size-11 place-items-center rounded-[12px] text-2xl" style={{ background: `${color || "var(--accent)"}26`, color: color || "var(--accent)" }}>
           {emoji || <Icon name="folder" size={22} />}
         </div>
-        <h2 className="text-xl font-bold tracking-tight">Edit group</h2>
+        <h2 className="text-[18px] font-[650] tracking-[-0.02em]">Edit collection</h2>
 
         <label className="mt-4 block">
-          <span className="mb-1.5 block text-[12.5px] font-semibold text-muted">Name</span>
+          <span className="mb-1.5 block text-[13px] font-medium">Name</span>
           <input autoFocus className={input} value={n} maxLength={60} onChange={(e) => setN(e.target.value)} />
         </label>
 
         <div className="mt-4">
-          <span className="mb-2 block text-[12.5px] font-semibold text-muted">Colour</span>
+          <span className="mb-2 block text-[13px] font-medium">Colour</span>
           <div className="flex flex-wrap gap-2.5">
             <button type="button" aria-label="No colour" onClick={() => setColor("")}
               className={`grid size-8 place-items-center rounded-full border border-line-strong text-muted ${!color ? "ring-2 ring-ink ring-offset-2 ring-offset-surface" : ""}`}><Icon name="x" size={14} /></button>
@@ -49,13 +49,13 @@ export function GroupEditDialog({ open, name, meta, onClose, onSave }: {
         </div>
 
         <div className="mt-4">
-          <span className="mb-2 block text-[12.5px] font-semibold text-muted">Icon</span>
+          <span className="mb-2 block text-[13px] font-medium">Icon</span>
           <div className="flex flex-wrap gap-1.5">
             <button type="button" aria-label="Folder icon" onClick={() => setEmoji("")}
-              className={`grid size-10 place-items-center rounded-xl border ${!emoji ? "border-accent bg-accent/15" : "border-line"}`}><Icon name="folder" size={18} /></button>
+              className={`grid size-10 place-items-center rounded-xl border ${!emoji ? "border-accent bg-accent-soft" : "border-line"}`}><Icon name="folder" size={18} /></button>
             {EMOJIS.map((em) => (
               <button type="button" key={em} onClick={() => setEmoji(em)}
-                className={`grid size-10 place-items-center rounded-xl border text-xl ${emoji === em ? "border-accent bg-accent/15" : "border-line"}`}>{em}</button>
+                className={`grid size-10 place-items-center rounded-xl border text-xl ${emoji === em ? "border-accent bg-accent-soft" : "border-line"}`}>{em}</button>
             ))}
           </div>
         </div>

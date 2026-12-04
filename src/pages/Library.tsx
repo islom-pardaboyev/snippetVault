@@ -4,21 +4,20 @@ import { useSnippets } from "../hooks/snippets";
 import { useVault } from "../hooks/vault";
 import { useToast } from "../hooks/ui";
 import { SnippetCard } from "../components/SnippetCard";
-import { Icon } from "../components/Icon";
-import { lineCount, seedSnippets } from "../lib/utils";
+import { Icon, type IconName } from "../components/Icon";
+import { langColor, lineCount, seedSnippets } from "../lib/utils";
+import { usePrefs } from "../hooks/prefs";
 import { snippetOf } from "../lib/vault";
 import type { Snippet } from "../lib/types";
 import { useModal } from "../components/Modal";
 import { Select } from "../components/Select";
-import { LangIcon } from "../components/LangIcon";
 import { GroupEditDialog } from "../components/GroupEditDialog";
 import { AddToGroupDialog } from "../components/AddToGroupDialog";
-import { useNewGroup } from "../components/NewGroupDialog";
 import { SearchChips } from "../components/SearchChips";
 import { parseQuery, scoreSnippet, recentSearches, pushRecentSearch, clearRecentSearches } from "../lib/search";
 
 type Sort = "updated" | "created" | "title" | "language" | "size";
-const SORTS: [Sort, string][] = [["updated", "Updated"], ["created", "Newest"], ["title", "A → Z"], ["language", "Language"], ["size", "Longest"]];
+const SORTS: [Sort, string][] = [["updated", "Recently updated"], ["created", "Newest first"], ["title", "Title A → Z"], ["language", "Language"], ["size", "Longest"]];
 const pref = (k: string, d: string) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
 
 export function Library({ mode }: { mode: "all" | "favorites" | "lang" | "tag" | "group" }) {
@@ -33,7 +32,7 @@ export function Library({ mode }: { mode: "all" | "favorites" | "lang" | "tag" |
   const nav = useNavigate();
   const toast = useToast();
   const { confirm } = useModal();
-  const [newGroup, newGroupDialog] = useNewGroup();
+  const [prefs, setPref] = usePrefs();
   const [sort, setSort] = useState<Sort>(() => pref("sv:sort", "updated") as Sort);
   const [view, setView] = useState<"grid" | "list">(() => pref("sv:view", "grid") as "grid" | "list");
   const q = (sp.get("q") ?? "").trim();
@@ -67,7 +66,7 @@ export function Library({ mode }: { mode: "all" | "favorites" | "lang" | "tag" |
     return l.sort(by[sort]);
   }, [snippets, mode, lang, tag, group, q, parsed, sort]);
 
-  const heading = q ? `Results for “${q}”` : mode === "favorites" ? "Favourites" : lang ? lang : tag ? `#${tag}` : group ? group : "All snippets";
+  const heading = q ? `Results for “${q}”` : mode === "favorites" ? "Favorites" : lang ? lang : tag ? `#${tag}` : group ? group : "All snippets";
   const onSearch = (v: string) => setSp(v ? { q: v } : {}, { replace: true });
   const setP = (k: string, v: string, set: (x: never) => void) => { set(v as never); try { localStorage.setItem(k, v); } catch { /* ignore */ } };
   const sections = useMemo(() => {
@@ -135,13 +134,12 @@ export function Library({ mode }: { mode: "all" | "favorites" | "lang" | "tag" |
     const items = chosen;
     void saveMany(items.map((s) => ({ ...s, group: "", updated_at: now })));
     exitSelect();
-    toast(`${items.length} removed from group`, { action: { label: "Undo", run: () => { void saveMany(items); } } });
+    toast(`${items.length} removed from collection`, { action: { label: "Undo", run: () => { void saveMany(items); } } });
   };
   const languages = useMemo(() => [...new Set(snippets.map((s) => s.language))], [snippets]);
 
   return (
-    <div className="anim-rise mx-auto max-w-[1240px]">
-      {newGroupDialog}
+    <div className="anim-rise mx-auto max-w-[1200px]">
       {group && <AddToGroupDialog open={addExisting} group={group} onClose={() => setAddExisting(false)} />}
       {group && (
         <GroupEditDialog open={editGroup} name={group} meta={groupMeta[group] ?? {}} onClose={() => setEditGroup(false)}
@@ -149,140 +147,159 @@ export function Library({ mode }: { mode: "all" | "favorites" | "lang" | "tag" |
             setEditGroup(false);
             if (n !== group) { renameGroup(group, n); updateGroup(n, m); nav(`/group/${encodeURIComponent(n)}`, { replace: true }); }
             else updateGroup(group, m);
-            toast("Group updated");
+            toast("Collection updated");
           }} />
       )}
-      <div className="mb-5 flex flex-wrap items-end gap-3.5">
-        <div>
-          <h1 className="flex items-center gap-3 text-[clamp(26px,3.2vw,36px)] font-bold leading-[1.1] tracking-[-0.04em]">
-            {group && (groupMeta[group]?.emoji ? <span>{groupMeta[group]?.emoji}</span> : <Icon name="folder" size={30} style={groupMeta[group]?.color ? { color: groupMeta[group]?.color } : undefined} />)}
+      <div className="flex flex-col gap-[18px]">
+      <div className="flex flex-wrap items-end gap-3.5">
+        <div className="min-w-[220px] flex-1">
+          <h1 className="flex items-center gap-2.5 text-[30px] font-bold leading-[1.1] tracking-[-0.04em]">
+            {group && <span className="size-3.5 rounded-[4px]" style={{ background: groupMeta[group]?.color || "var(--faint)" }} />}
+            {lang && <span className="size-3 rounded-full" style={{ background: langColor(lang) }} />}
             {heading}
           </h1>
-          <p className="mt-1 text-sm text-muted">{list.length} snippet{list.length === 1 ? "" : "s"}{lang || tag || group ? " · " : ""}
-            {(lang || tag || group) && <Link to="/" className="underline underline-offset-4 hover:text-ink">clear filter</Link>}
+          <p className="mt-1 text-[13.5px] text-muted">
+            {snippets.length === 0 ? "Nothing saved yet" : `${list.length} snippet${list.length === 1 ? "" : "s"}${q ? ` matching “${q}”` : ""}`}
           </p>
         </div>
-        <div className="flex w-full flex-col gap-2 md:ml-auto md:w-auto md:flex-row md:items-center">
-          {group ? (
-            <div className="flex items-center gap-2">
-              <button className="btn btn-primary flex-1 md:flex-none" onClick={() => nav(`/new?group=${encodeURIComponent(group)}`)}>
-                <Icon name="plus" size={16} /> Add snippet
-              </button>
-              <button className="btn" onClick={() => setAddExisting(true)}><Icon name="library" size={16} /><span className="hidden sm:inline"> Add existing</span></button>
-              <button className="btn" onClick={() => setEditGroup(true)}><Icon name="edit" size={16} /><span className="hidden sm:inline"> Edit</span></button>
+        <div className="flex flex-wrap items-center gap-2">
+          {group && (
+            <>
+              <button className="btn h-9" onClick={() => setAddExisting(true)}><Icon name="library" size={15} /><span className="hidden sm:inline">Add existing</span></button>
+              <button className="btn h-9" onClick={() => setEditGroup(true)}><Icon name="edit" size={15} /><span className="hidden sm:inline">Edit</span></button>
               {vaultAvailable && list.length > 0 && (
-                <button className="btn" title="Encrypt and move this whole group into the vault" onClick={async () => {
-                  if (vaultStatus !== "unlocked") { toast("Unlock your vault first"); nav("/vault"); return; }
-                  const ok = await confirm({ title: `Move “${group}” to the vault?`, description: `${list.length} snippet${list.length === 1 ? "" : "s"} will be encrypted and removed from your library.`, confirmLabel: "Move to vault", icon: "lock" });
+                <button className="btn h-9" title="Encrypt and move this whole collection into the Vault" onClick={async () => {
+                  if (vaultStatus !== "unlocked") { toast("Unlock your Vault first", { kind: "info" }); nav("/vault"); return; }
+                  const ok = await confirm({ title: `Move “${group}” to the Vault?`, description: `${list.length} snippet${list.length === 1 ? "" : "s"} will be encrypted and removed from your library.`, confirmLabel: "Move to Vault", icon: "shield" });
                   if (!ok) return;
                   const n = await moveGroupIn(group);
-                  toast(`Moved ${n} snippet${n === 1 ? "" : "s"} to the vault`);
+                  toast(`Moved ${n} snippet${n === 1 ? "" : "s"} to the Vault`, { desc: "They're encrypted on this device." });
                   nav("/vault");
-                }}><Icon name="lock" size={16} /><span className="hidden sm:inline"> Vault</span></button>
+                }}><Icon name="shield" size={15} /><span className="hidden sm:inline">Vault</span></button>
               )}
-              <button className="btn btn-danger btn-icon" aria-label="Delete group" onClick={async () => {
-                const ok = await confirm({ title: `Delete “${group}”?`, description: "Its snippets are kept — they just won't belong to any group.", confirmLabel: "Delete group", danger: true });
-                if (ok) { deleteGroup(group); nav("/", { replace: true }); toast("Group deleted"); }
-              }}><Icon name="trash" size={16} /></button>
-            </div>
-          ) : (
-            <button className="btn hidden md:inline-flex" onClick={newGroup}>
-              <Icon name="folder" size={16} /> New group
-            </button>
+              <button className="btn btn-danger btn-icon size-9" aria-label="Delete collection" onClick={async () => {
+                const ok = await confirm({ title: `Delete “${group}”?`, description: "Its snippets are kept — they just won't belong to any collection.", confirmLabel: "Delete collection", danger: true });
+                if (ok) { deleteGroup(group); nav("/groups", { replace: true }); toast("Collection deleted"); }
+              }}><Icon name="trash" size={15} /></button>
+            </>
           )}
-          <div className="flex flex-wrap items-center gap-2">
-            {list.length > 0 && (selecting ? (
-              <>
-                <button className="btn" onClick={() => setPicked(allPicked ? new Set() : new Set(list.map((s) => s.id)))}>
-                  <Icon name="check" size={16} /> {allPicked ? "Clear all" : "Select all"}
-                </button>
-                <button className="btn" onClick={exitSelect}>Cancel</button>
-              </>
-            ) : (
-              <button className="btn" onClick={() => setSelecting(true)}><Icon name="list" size={16} /> Select</button>
+          {list.length > 0 && (selecting ? (
+            <>
+              <button className="btn h-9" onClick={() => setPicked(allPicked ? new Set() : new Set(list.map((s) => s.id)))}>
+                <Icon name="check" size={15} /> {allPicked ? "Clear all" : "Select all"}
+              </button>
+              <button className="btn h-9" onClick={exitSelect}>Cancel</button>
+            </>
+          ) : (
+            <button className="btn h-9" onClick={() => setSelecting(true)}><Icon name="checkSquare" size={15} /><span className="hidden sm:inline">Select</span></button>
+          ))}
+          {mode !== "group" && (
+            <Select ariaLabel="Group by" value={groupBy} className="w-[140px]" buttonClass="!h-9 !px-3 text-[13.5px]"
+              onChange={(v) => setP("sv:groupby", v, setGroupBy)}
+              options={[{ value: "none", label: "No grouping" }, { value: "group", label: "By collection" }, { value: "language", label: "By language" }]} />
+          )}
+          <Select ariaLabel="Sort" value={sort} align="right" className="w-[170px]" buttonClass="!h-9 !px-3 text-[13.5px]"
+            onChange={(v) => setP("sv:sort", v, setSort)} options={SORTS.map(([value, label]) => ({ value, label }))} />
+          <div className="hidden shrink-0 gap-0.5 rounded-[10px] border border-line bg-surface-2 p-[3px] sm:inline-flex">
+            {(["grid", "list"] as const).map((v) => (
+              <button key={v} aria-label={`${v} view`} aria-pressed={view === v} onClick={() => setP("sv:view", v, setView)}
+                className={`grid h-7 w-8 place-items-center rounded-[7px] transition ${view === v ? "bg-surface text-ink shadow-[0_1px_3px_oklch(0_0_0/.2)]" : "text-muted hover:text-ink"}`}>
+                <Icon name={v} size={15} />
+              </button>
             ))}
-            {mode !== "group" && (
-              <Select ariaLabel="Group by" value={groupBy} className="min-w-[150px] flex-1 md:w-[150px] md:flex-none" buttonClass="!px-2.5 text-[13px] md:text-sm"
-                onChange={(v) => setP("sv:groupby", v, setGroupBy)}
-                options={[{ value: "none", label: "No grouping" }, { value: "group", label: "By group" }, { value: "language", label: "By language" }]} />
-            )}
-            <Select ariaLabel="Sort" value={sort} align="right" className="min-w-[150px] flex-1 md:w-[150px] md:flex-none" buttonClass="!px-2.5 text-[13px] md:text-sm"
-              onChange={(v) => setP("sv:sort", v, setSort)} options={SORTS.map(([value, label]) => ({ value, label }))} />
-            <div className="inline-flex shrink-0 gap-0.5 rounded-[11px] border border-line bg-surface-2 p-[3px]">
-              {(["grid", "list"] as const).map((v) => (
-                <button key={v} aria-label={`${v} view`} aria-pressed={view === v} onClick={() => setP("sv:view", v, setView)}
-                  className={`grid h-[30px] min-w-8 place-items-center rounded-lg ${view === v ? "bg-surface-3 text-ink" : "text-muted"}`}>
-                  <Icon name={v} size={16} />
-                </button>
-              ))}
-            </div>
           </div>
+          <button className="btn btn-primary h-9" onClick={() => nav(group ? `/new?group=${encodeURIComponent(group)}` : "/new")}>
+            <Icon name="plus" size={16} />{group ? "Add snippet" : "New snippet"}
+          </button>
         </div>
       </div>
 
-      <SearchChips raw={q} languages={languages} onChange={(next) => onSearch(next)} recent={recent}
-        onClearRecent={() => { clearRecentSearches(); setRecent([]); }} />
-
-      {group && (
-        <Link to="/groups" className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-ink md:hidden">
-          <Icon name="back" size={16} /> All groups
-        </Link>
+      {prefs.showTip && snippets.length > 0 && mode === "all" && !q && (
+        <div className="flex items-center gap-3 rounded-xl border border-line bg-info-soft px-3.5 py-3">
+          <Icon name="sparkles" size={17} className="text-info" />
+          <div className="flex-1 text-[13.5px] text-muted"><strong className="font-semibold text-ink">Quick tip:</strong> press{" "}
+            <span className="rounded-[5px] border border-line-strong px-1.5 font-mono text-[11.5px] text-ink">/</span> to search and{" "}
+            <span className="rounded-[5px] border border-line-strong px-1.5 font-mono text-[11.5px] text-ink">N</span> to create a snippet. Hover a card to copy it in one click.</div>
+          <button aria-label="Dismiss tip" onClick={() => setPref("showTip", false)}
+            className="grid size-7 place-items-center rounded-[7px] text-faint transition hover:bg-surface-2 hover:text-ink"><Icon name="x" size={14} /></button>
+        </div>
       )}
 
-      {/* language chips (mobile) */}
-      {(languages.length > 1 || mode === "favorites") && (
-        <div className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1 md:hidden [scrollbar-width:none]">
-          <Link to="/" className={`chip ${mode === "all" && !lang ? "chip-on" : ""}`}>All</Link>
-          <Link to="/favorites" className={`chip ${mode === "favorites" ? "chip-on" : ""}`}><Icon name="star" size={14} />Favourites</Link>
+      {languages.length > 1 && mode !== "group" && (
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none]">
+          <Link to={mode === "favorites" ? "/favorites" : "/"} className={`chip ${!lang ? "chip-on" : ""}`}>All<span className="font-mono text-[11px] opacity-70">{mode === "favorites" ? snippets.filter((x) => x.favorite).length : snippets.length}</span></Link>
           {languages.map((l) => (
-            <Link key={l} to={`/lang/${encodeURIComponent(l)}`} className={`chip ${lang === l ? "chip-on" : ""}`}>
-              <LangIcon lang={l} size={14} />{l}
+            <Link key={l} to={lang === l ? "/" : `/lang/${encodeURIComponent(l)}`} className={`chip ${lang === l ? "chip-on" : ""}`}>
+              <span className="size-[7px] rounded-full" style={{ background: langColor(l) }} />{l}
+              <span className="font-mono text-[11px] opacity-70">{snippets.filter((x) => x.language === l).length}</span>
             </Link>
           ))}
         </div>
       )}
 
+      <SearchChips raw={q} languages={languages} onChange={(next) => onSearch(next)} recent={recent}
+        onClearRecent={() => { clearRecentSearches(); setRecent([]); }} />
+
+      {(lang || tag || mode === "favorites" || q) && (
+        <div className="anim-fade flex flex-wrap items-center gap-2 text-[13px] text-muted">
+          <span>Filtered by</span>
+          {mode === "favorites" && <FilterPill label="Favorites" onRemove={() => nav(q ? `/?q=${encodeURIComponent(q)}` : "/")} />}
+          {lang && <FilterPill label={lang} onRemove={() => nav(q ? `/?q=${encodeURIComponent(q)}` : "/")} />}
+          {tag && <FilterPill label={`#${tag}`} onRemove={() => nav(q ? `/?q=${encodeURIComponent(q)}` : "/")} />}
+          {q && <FilterPill label={`“${q}”`} onRemove={() => onSearch("")} />}
+          <button className="link-btn px-1" onClick={() => nav("/")}>Clear all</button>
+        </div>
+      )}
+
       {!loaded ? (
         <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]">
-          {Array.from({ length: 6 }).map((_, i) => <div key={i} className="skeleton h-[210px] rounded-card border border-line" />)}
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="flex h-[236px] flex-col gap-3 rounded-card border border-line bg-surface p-4">
+              <span className="skeleton h-3 w-2/5 rounded-md" /><span className="skeleton h-[18px] w-3/4 rounded-md" />
+              <span className="skeleton flex-1 rounded-[10px]" /><span className="skeleton h-3 w-[55%] rounded-md" />
+            </div>
+          ))}
         </div>
       ) : list.length === 0 && vaultMatches.length === 0 ? (
-        <Empty q={q} hasAny={snippets.length > 0} group={group} onExisting={() => setAddExisting(true)} onNew={() => nav(group ? `/new?group=${encodeURIComponent(group)}` : "/new")}
-          onExamples={async () => { await saveMany(seedSnippets()); toast("Examples added"); }} />
+        <Empty q={q} filtered={!!(lang || tag)} hasAny={snippets.length > 0} favorites={mode === "favorites"} group={group}
+          onExisting={() => setAddExisting(true)} onNew={() => nav(group ? `/new?group=${encodeURIComponent(group)}` : "/new")}
+          onClear={() => nav("/")} onBrowse={() => nav("/")}
+          onExamples={async () => { const ex = seedSnippets(); await saveMany(ex); toast("Examples added", { desc: `${ex.length} starter snippets are in your library.` }); }} />
       ) : (
-        <div className="grid gap-8">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-8">
           {sections.map((sec) => (
             <section key={sec.name || "all"}>
               {sec.name && (
-                <h2 className="mb-3 flex items-center gap-2 text-[13px] font-bold uppercase tracking-[.1em] text-faint">
-                  {mode !== "group" && groupBy === "group" ? <Icon name="folder" size={15} /> : <LangIcon lang={sec.name} size={16} />} {sec.name}
-                  <span className="font-mono text-xs font-medium normal-case tracking-normal">{sec.items.length}</span>
+                <h2 className="label-caps mb-3 flex items-center gap-2">
+                  {mode !== "group" && groupBy === "group" ? <Icon name="folder" size={14} /> : <span className="size-2 rounded-full" style={{ background: langColor(sec.name) }} />} {sec.name}
+                  <span className="font-mono font-medium normal-case tracking-normal">{sec.items.length}</span>
                 </h2>
               )}
-              <div className={view === "grid" ? "grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]" : "grid gap-2.5"}>
+              <div className={view === "grid" ? "grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))]" : "grid gap-2.5"}>
                 {sec.items.map((s, i) => <SnippetCard key={s.id} s={s} index={i} list={view === "list"} selecting={selecting} picked={picked.has(s.id)} onPick={toggle} />)}
               </div>
             </section>
           ))}
           {vaultMatches.length > 0 && (
             <section>
-              <h2 className="mb-3 flex items-center gap-2 text-[13px] font-bold uppercase tracking-[.1em] text-accent">
-                <Icon name="lock" size={15} /> In your vault
-                <span className="font-mono text-xs font-medium normal-case tracking-normal text-faint">{vaultMatches.length}</span>
+              <h2 className="label-caps mb-3 flex items-center gap-2 !text-accent">
+                <Icon name="shield" size={14} /> In your Vault
+                <span className="font-mono font-medium normal-case tracking-normal text-faint">{vaultMatches.length}</span>
               </h2>
-              <div className={view === "grid" ? "grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]" : "grid gap-2.5"}>
+              <div className={view === "grid" ? "grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))]" : "grid gap-2.5"}>
                 {vaultMatches.map((s, i) => <SnippetCard key={s.id} s={s} index={i} list={view === "list"} vault to={`/vault/${s.id}`} />)}
               </div>
             </section>
           )}
         </div>
       )}
+      </div>
 
       {selecting && (
-        <div className="fixed inset-x-0 bottom-20 z-40 flex justify-center px-4 md:bottom-6">
-          <div className="anim-rise flex flex-wrap items-center gap-2 rounded-2xl border border-line-strong bg-surface p-2 pl-4 shadow-2xl">
-            <span className="text-sm font-semibold">{picked.size} selected</span>
-            {group && <button className="btn" disabled={!picked.size} onClick={removeFromGroup}>Remove from group</button>}
+        <div className="fixed inset-x-0 bottom-[calc(84px+var(--inset-bottom))] z-40 flex justify-center px-4 desk:bottom-6 desk:pl-[252px]">
+          <div className="anim-rise flex flex-wrap items-center gap-2 rounded-2xl border border-line-strong bg-surface p-2 pl-4 shadow-float">
+            <span className="text-[13.5px] font-semibold">{picked.size} selected</span>
+            {group && <button className="btn" disabled={!picked.size} onClick={removeFromGroup}>Remove from collection</button>}
             <button className="btn btn-danger" disabled={!picked.size} onClick={deleteChosen}><Icon name="trash" size={16} /> Delete</button>
           </div>
         </div>
@@ -291,21 +308,52 @@ export function Library({ mode }: { mode: "all" | "favorites" | "lang" | "tag" |
   );
 }
 
-function Empty({ q, hasAny, group, onExisting, onNew, onExamples }: { q: string; hasAny: boolean; group?: string; onExisting(): void; onNew(): void; onExamples(): void }) {
+function FilterPill({ label, onRemove }: { label: string; onRemove(): void }) {
   return (
-    <div className="rounded-3xl border border-dashed border-line-strong bg-surface px-5 py-[70px] text-center">
-      <div className="mx-auto mb-[18px] grid size-[54px] place-items-center rounded-2xl bg-accent/15 text-accent">
-        <Icon name={q ? "search" : "library"} size={26} />
-      </div>
-      <h2 className="mb-1.5 text-[22px] font-bold tracking-tight">{q ? "Nothing matches that search" : group ? `“${group}” is empty` : hasAny ? "Nothing here yet" : "Your vault is empty"}</h2>
-      <p className="mx-auto mb-[22px] max-w-[42ch] text-muted">
-        {q ? "Try a different word, or search by tag or language." : group ? "Add Python, JavaScript, HTML, CSS, terminal commands — anything on this topic — and it all lives together here." : "Save the code you keep rewriting. It syncs to every device, even offline."}
-      </p>
-      <div className="flex flex-wrap justify-center gap-2.5">
-        <button className="btn btn-primary btn-lg" onClick={onNew}><Icon name="plus" /> {group ? "Add first snippet" : "New snippet"}</button>
-        {group && hasAny && !q && <button className="btn btn-lg" onClick={onExisting}><Icon name="library" /> Add existing snippets</button>}
-        {!hasAny && !group && <button className="btn btn-lg" onClick={onExamples}><Icon name="sparkles" /> Add examples</button>}
-      </div>
+    <span className="flex h-7 items-center gap-1.5 rounded-lg bg-accent-soft pl-2.5 pr-1.5 font-medium text-ink">
+      {label}
+      <button onClick={onRemove} aria-label={`Remove filter ${label}`} className="grid size-5 place-items-center rounded-[5px] text-muted transition hover:bg-surface-3 hover:text-ink">
+        <Icon name="x" size={12} />
+      </button>
+    </span>
+  );
+}
+
+export function EmptyState({ icon, title, text, children }: { icon: IconName; title: string; text: string; children?: React.ReactNode }) {
+  return (
+    <div className="anim-rise flex flex-col items-center gap-2.5 rounded-[20px] border-[1.5px] border-dashed border-line-strong bg-surface px-5 py-16 text-center">
+      <span className="mb-2 grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent"><Icon name={icon} size={26} /></span>
+      <h2 className="text-[21px] font-bold tracking-[-0.03em]">{title}</h2>
+      <p className="mb-3 max-w-[44ch] text-muted [text-wrap:pretty]">{text}</p>
+      {children && <div className="flex flex-wrap justify-center gap-2.5">{children}</div>}
     </div>
+  );
+}
+
+function Empty({ q, filtered, hasAny, favorites, group, onExisting, onNew, onExamples, onClear, onBrowse }: {
+  q: string; filtered: boolean; hasAny: boolean; favorites: boolean; group?: string;
+  onExisting(): void; onNew(): void; onExamples(): void; onClear(): void; onBrowse(): void;
+}) {
+  if (!hasAny && !group) return (
+    <EmptyState icon="library" title="Your library is empty" text="Save the code you keep rewriting — commands, hooks, queries. It syncs to every device, even offline.">
+      <button className="btn btn-primary h-10" onClick={onNew}><Icon name="plus" size={16} />Create your first snippet</button>
+      <button className="btn h-10" onClick={onExamples}><Icon name="sparkles" size={16} />Add examples</button>
+    </EmptyState>
+  );
+  if (q || filtered) return (
+    <EmptyState icon="search" title="Nothing matches" text="Try a different word, or remove a filter. Search looks at titles, tags, descriptions and code.">
+      <button className="btn btn-primary h-10" onClick={onClear}><Icon name="restore" size={16} />Clear filters</button>
+    </EmptyState>
+  );
+  if (favorites) return (
+    <EmptyState icon="star" title="No favorites yet" text="Tap the star on any snippet to pin it here for quick access.">
+      <button className="btn btn-primary h-10" onClick={onBrowse}><Icon name="library" size={16} />Browse all snippets</button>
+    </EmptyState>
+  );
+  return (
+    <EmptyState icon="folder" title={group ? `“${group}” is empty` : "Nothing here yet"} text="Add snippets on this topic and they'll all live together here.">
+      <button className="btn btn-primary h-10" onClick={onNew}><Icon name="plus" size={16} />Add a snippet</button>
+      {group && hasAny && <button className="btn h-10" onClick={onExisting}><Icon name="library" size={16} />Add existing snippets</button>}
+    </EmptyState>
   );
 }

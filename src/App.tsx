@@ -19,6 +19,7 @@ const Login = lazy(() => import("./pages/Login").then((m) => ({ default: m.Login
 const Groups = lazy(() => import("./pages/Groups").then((m) => ({ default: m.Groups })));
 const SharedSnippets = lazy(() => import("./pages/SharedSnippets").then((m) => ({ default: m.SharedSnippets })));
 const Admin = lazy(() => import("./pages/Admin").then((m) => ({ default: m.Admin })));
+const Settings = lazy(() => import("./pages/Settings").then((m) => ({ default: m.Settings })));
 const Trash = lazy(() => import("./pages/Trash").then((m) => ({ default: m.Trash })));
 const Shared = lazy(() => import("./pages/Shared").then((m) => ({ default: m.Shared })));
 const VaultPage = lazy(() => import("./pages/Vault").then((m) => ({ default: m.Vault })));
@@ -40,14 +41,14 @@ function Splash() {
 }
 
 /** Paths a signed-out visitor may open: anything else is a real 404. Keep in step with the routes below. */
-const KNOWN_APP_PATH = /^\/($|favorites$|insights$|groups$|shared$|trash$|vault$|vault\/[^/]+$|new$|lang\/[^/]+$|tag\/[^/]+$|group\/[^/]+$|s\/[^/]+(\/edit)?$|admin$)/;
+const KNOWN_APP_PATH = /^\/($|favorites$|insights$|groups$|shared$|trash$|vault$|vault\/[^/]+$|new$|lang\/[^/]+$|tag\/[^/]+$|group\/[^/]+$|s\/[^/]+(\/edit)?$|admin$|settings$)/;
 
 function Gate() {
   const { status } = useAuth();
   const { enabled: lockEnabled, locked } = useAppLock();
   const online = useOnline();
 
-  useEffect(() => { document.title = "SnippetVault"; }, []);
+  useEffect(() => { document.title = "Kept"; }, []);
 
   const { pathname } = useLocation();
   const known = KNOWN_APP_PATH.test(pathname);
@@ -79,6 +80,7 @@ function Gate() {
             <Route path="s/:id" element={<Page C={Detail} />} />
             <Route path="s/:id/edit" element={<Suspense fallback={<Fallback />}><Editor /></Suspense>} />
             <Route path="admin" element={<Page C={Admin} />} />
+            <Route path="settings" element={<Page C={Settings} />} />
             <Route path="insights" element={<Suspense fallback={<Fallback />}><Insights /></Suspense>} />
           </Route>
           <Route path="*" element={<NotFound />} />
@@ -107,7 +109,7 @@ function SWUpdateNotice() {
     const show = () => {
       if (shown.current) return;
       shown.current = true;
-      toast("A new version of SnippetVault is ready.", {
+      toast("A new version of Kept is ready.", {
         action: { label: "Reload", run: () => location.reload() },
         ms: 30_000,
       });

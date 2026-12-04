@@ -3,21 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>SnippetVault</title>
-    <meta name="description" content="Your private, realtime code snippet vault." />
-    <meta name="theme-color" content="#0c0c0d" />
+    <title>Kept</title>
+    <meta name="description" content="Kept — the code you keep rewriting, found in a keystroke." />
+    <meta name="theme-color" content="#100e0b" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Kept" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <script>
-      // apply the saved theme before first paint (no flash)
-      try { var t = localStorage.getItem("sv:theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+      // Apply the saved theme before first paint (no flash). "system" resolves to light or dark here.
+      try {
+        var t = localStorage.getItem("sv:theme") || "system";
+        if (t === "system") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
     </script>
   </head>
   <body>
     <div id="root"></div>
-    <noscript>SnippetVault needs JavaScript.</noscript>
+    <noscript>Kept needs JavaScript.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

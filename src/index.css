@@ -1,157 +1,210 @@
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
 @import "tailwindcss";
 
-/* ---- tokens: one neutral scale and a single ink "accent" ----
-   The interface is monochrome: the accent is the ink colour itself (near-black on paper,
-   near-white on night), so primary actions and focus rings stay quiet and high-contrast.
-   Only danger keeps a hue, and code keeps a restrained set of syntax colours. */
+/* ---- Kept tokens ----
+   Warm neutrals keep the interface calm so the code stays the loudest thing on screen. One orange
+   accent marks what you can do next; success, info, warning and danger each have a colour, a soft
+   tint and (for danger) a readable text tone. Values come straight from design/Kept Design System.
+   ThemeProvider always resolves `data-theme` to "light" or "dark" (System follows the OS there). */
 :root, :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0c0c0d; --surface: #131315; --surface-2: #19191c; --surface-3: #212125;
-  --line: #242428; --line-strong: #34343a; --text: #ededee; --muted: #8e8e96; --faint: #5d5d65;
-  --t-kw: #b9a6e6; --t-str: #9fc79b; --t-num: #dcae78; --t-fn: #93b4e6;
-  --t-com: #5d5d65; --t-prop: #93b4e6; --t-tag: #e69a9a; --t-type: #dccb97;
+  --bg: oklch(0.165 0.006 75); --surface: oklch(0.2 0.007 75); --surface-2: oklch(0.24 0.008 75); --surface-3: oklch(0.285 0.009 75);
+  --field: oklch(0.185 0.006 75); --line: oklch(0.27 0.008 75); --line-strong: oklch(0.35 0.01 75);
+  --text: oklch(0.96 0.005 85); --muted: oklch(0.74 0.01 80); --faint: oklch(0.58 0.01 80);
+  --accent: oklch(0.75 0.16 52); --accent-hover: oklch(0.8 0.15 52); --accent-ink: oklch(0.2 0.03 52);
+  --accent-soft: oklch(0.75 0.16 52 / .14); --accent-ring: oklch(0.75 0.16 52 / .3);
+  --ok: oklch(0.76 0.15 150); --ok-soft: oklch(0.76 0.15 150 / .14);
+  --warn: oklch(0.82 0.14 85); --warn-soft: oklch(0.82 0.14 85 / .14);
+  --info: oklch(0.74 0.12 245); --info-soft: oklch(0.74 0.12 245 / .15);
+  --danger: oklch(0.7 0.18 25); --danger-soft: oklch(0.7 0.18 25 / .14); --danger-text: oklch(0.8 0.13 25);
+  --code-bg: oklch(0.15 0.006 75);
+  --shadow: 0 18px 44px -12px oklch(0 0 0 / .6), 0 2px 8px oklch(0 0 0 / .3);
+  --scrim: oklch(0.1 0.01 70 / .55);
+  --star: oklch(0.82 0.15 85);
+  --t-kw: oklch(0.77 0.13 320); --t-str: oklch(0.81 0.12 140); --t-num: oklch(0.81 0.12 60); --t-fn: oklch(0.8 0.11 235);
+  --t-type: oklch(0.82 0.1 185); --t-com: oklch(0.57 0.01 80); --t-text: oklch(0.9 0.008 85); --t-punct: oklch(0.66 0.01 80);
+  --t-prop: oklch(0.8 0.11 235); --t-tag: oklch(0.76 0.13 25);
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f5f5f4; --surface: #ffffff; --surface-2: #efefed; --surface-3: #e5e5e2;
-  --line: #e4e4e1; --line-strong: #cdcdc8; --text: #111112; --muted: #6b6b73; --faint: #9c9ca2;
-  --t-kw: #6b4fb0; --t-str: #3c7a37; --t-num: #9a6419; --t-fn: #2f5fa6;
-  --t-com: #9c9ca2; --t-prop: #2f5fa6; --t-tag: #b0414f; --t-type: #876b14;
+  --bg: oklch(0.975 0.005 85); --surface: oklch(0.997 0.002 85); --surface-2: oklch(0.955 0.006 85); --surface-3: oklch(0.925 0.008 85);
+  --field: oklch(0.997 0.002 85); --line: oklch(0.91 0.007 85); --line-strong: oklch(0.85 0.01 85);
+  --text: oklch(0.22 0.012 70); --muted: oklch(0.46 0.012 70); --faint: oklch(0.6 0.01 70);
+  --accent: oklch(0.72 0.17 50); --accent-hover: oklch(0.67 0.17 50); --accent-ink: oklch(0.19 0.03 50);
+  --accent-soft: oklch(0.72 0.17 50 / .13); --accent-ring: oklch(0.72 0.17 50 / .28);
+  --ok: oklch(0.6 0.15 150); --ok-soft: oklch(0.6 0.15 150 / .12);
+  --warn: oklch(0.68 0.15 75); --warn-soft: oklch(0.75 0.15 80 / .16);
+  --info: oklch(0.56 0.14 245); --info-soft: oklch(0.56 0.14 245 / .1);
+  --danger: oklch(0.58 0.2 25); --danger-soft: oklch(0.58 0.2 25 / .1); --danger-text: oklch(0.5 0.19 25);
+  --code-bg: oklch(0.968 0.006 85);
+  --shadow: 0 18px 44px -14px oklch(0.3 0.02 70 / .22), 0 2px 6px oklch(0.3 0.02 70 / .08);
+  --scrim: oklch(0.1 0.01 70 / .45);
+  --star: oklch(0.72 0.16 80);
+  --t-kw: oklch(0.5 0.17 320); --t-str: oklch(0.5 0.13 145); --t-num: oklch(0.56 0.14 55); --t-fn: oklch(0.5 0.14 250);
+  --t-type: oklch(0.5 0.1 190); --t-com: oklch(0.62 0.01 80); --t-text: oklch(0.28 0.012 70); --t-punct: oklch(0.5 0.01 70);
+  --t-prop: oklch(0.5 0.14 250); --t-tag: oklch(0.52 0.17 25);
 }
-@media (prefers-color-scheme: light) {
-  :root[data-theme="system"] {
-    color-scheme: light;
-    --bg: #f5f5f4; --surface: #ffffff; --surface-2: #efefed; --surface-3: #e5e5e2;
-    --line: #e4e4e1; --line-strong: #cdcdc8; --text: #111112; --muted: #6b6b73; --faint: #9c9ca2;
-    --t-kw: #6b4fb0; --t-str: #3c7a37; --t-num: #9a6419; --t-fn: #2f5fa6;
-    --t-com: #9c9ca2; --t-prop: #2f5fa6; --t-tag: #b0414f; --t-type: #876b14;
-  }
-}
-:root { --accent: var(--text); --accent-ink: var(--bg); }
 
 @theme inline {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-surface-3: var(--surface-3);
+  --color-field: var(--field);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-ink: var(--text);
   --color-muted: var(--muted);
   --color-faint: var(--faint);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
   --color-accent-ink: var(--accent-ink);
-  --color-danger: #e5484d;
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-text: var(--danger-text);
+  --color-code: var(--code-bg);
+  --color-star: var(--star);
   --radius-card: 14px;
+  --shadow-float: var(--shadow);
   --ease-out-expo: cubic-bezier(.22, 1, .36, 1);
+  --ease-spring: cubic-bezier(.2, .9, .3, 1.15);
+}
+/* The layout switches from the sidebar to the bottom tab bar at 900px, as in the design. */
+@theme {
+  --breakpoint-desk: 56.25rem;
 }
 
 @layer base {
-  /* Status bar height on Android (set by Capacitor), or the notch on iOS; 0 in a browser. */
-  :root { --inset-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)); --inset-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)); }
+  :root { --inset-top: env(safe-area-inset-top, 0px); --inset-bottom: env(safe-area-inset-bottom, 0px); }
   html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
   body {
-    background: var(--bg); color: var(--text); padding-top: var(--inset-top);
-    font-family: var(--font-sans); font-size: 14.5px; line-height: 1.55;
-    font-feature-settings: "cv11", "ss01";
+    background: var(--bg); color: var(--text);
+    font-family: var(--font-sans); font-size: 14px; line-height: 1.5;
     -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
     -webkit-tap-highlight-color: transparent;
   }
-  /* Thin, themed scrollbars wherever the platform lets us style them (Firefox, Chromium 121+). */
   * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
   button { cursor: pointer; font: inherit; color: inherit; }
-  :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 6px; }
-  ::selection { background: color-mix(in srgb, var(--text) 18%, transparent); color: var(--text); }
-  dialog::backdrop { background: rgba(0, 0, 0, .5); backdrop-filter: blur(4px); }
-  /* Chrome autofills in its own pale yellow; repaint it with the app's own input surface. */
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  ::selection { background: var(--accent-ring); color: var(--text); }
+  input::placeholder, textarea::placeholder { color: var(--faint); }
+  dialog::backdrop { background: var(--scrim); backdrop-filter: blur(3px); }
+  /* Chrome autofills in its own pale yellow; repaint it with the app's own field surface. */
   input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus,
   textarea:-webkit-autofill, select:-webkit-autofill {
-    -webkit-box-shadow: 0 0 0 1000px var(--surface-2) inset;
+    -webkit-box-shadow: 0 0 0 1000px var(--field) inset;
     -webkit-text-fill-color: var(--text);
     caret-color: var(--text);
     transition: background-color 99999s ease-out 0s;
   }
 }
 
-/* A fixed strip of page colour over the status-bar area. Without it, content scrolls up behind
-   the transparent system bar and shows through. */
-body::before {
-  content: ""; position: fixed; top: 0; left: 0; right: 0; height: var(--inset-top);
-  background: var(--bg); z-index: 60; pointer-events: none;
-}
-
 /* ---- syntax tokens ---- */
 .t-kw { color: var(--t-kw); } .t-str { color: var(--t-str); } .t-num { color: var(--t-num); }
-.t-fn { color: var(--t-fn); } .t-com { color: var(--t-com); font-style: italic; }
+.t-fn { color: var(--t-fn); } .t-com { color: var(--t-com); } .t-punct { color: var(--t-punct); }
 .t-prop { color: var(--t-prop); } .t-tag { color: var(--t-tag); } .t-type { color: var(--t-type); }
 
-/* ---- motion ---- */
-@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
-@keyframes rise-up { from { transform: translateY(100%); } }
-@keyframes fade { from { opacity: 0; } }
-@keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.97); } }
-@keyframes shimmer { to { background-position: -150% 0; } }
-@keyframes grow { to { width: var(--w); } }
-@keyframes blink { 50% { opacity: 0; } }
+/* ---- motion: the design's keyframes ---- */
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scaleIn { from { opacity: 0; transform: scale(.95) translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes toastIn { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+@keyframes shake { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+@keyframes growX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes indet { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 @keyframes pulse-dot { 50% { opacity: .35; } }
-.anim-rise { animation: rise .4s var(--ease-out-expo) both; }
-.anim-sheet { animation: rise-up .3s var(--ease-out-expo) both; }
-.anim-fade { animation: fade .2s ease both; }
-@keyframes shake {
-  10%, 90% { transform: translateX(-1px); }
-  20%, 80% { transform: translateX(2px); }
-  30%, 50%, 70% { transform: translateX(-4px); }
-  40%, 60% { transform: translateX(4px); }
-}
-.anim-shake { animation: shake .4s ease both; }
-/* Passcode keypad keys: they replace the native keyboard, so kill the grey tap flash,
-   text selection and the 300 ms double-tap-zoom delay on touch. */
-.keypad-key {
-  -webkit-tap-highlight-color: transparent;
-  -webkit-user-select: none;
-  user-select: none;
-  touch-action: manipulation;
-}
-.skeleton {
-  background: linear-gradient(100deg, var(--surface) 30%, var(--surface-2) 50%, var(--surface) 70%) 0 0 / 300% 100%;
-  animation: shimmer 1.4s infinite linear;
-}
-dialog[open] { animation: pop .28s var(--ease-out-expo); }
 
-/* Theme switches cross-fade instead of snapping. ThemeProvider holds this class on
-   <html> for a few hundred ms after the change; it dies under prefers-reduced-motion like
-   every other transition here. Unlayered, so it also covers Tailwind's own `transition`. */
+.anim-rise { animation: rise .35s ease-out both; }
+.anim-fade { animation: fadeIn .2s ease both; }
+.anim-scale { animation: scaleIn .28s var(--ease-spring) both; }
+.anim-sheet { animation: sheetUp .3s cubic-bezier(.2, .9, .3, 1) both; }
+.anim-shake { animation: shake .4s both; }
+.anim-pop { animation: pop .35s ease; }
+.anim-spin { animation: spin .8s linear infinite; }
+.anim-grow { transform-origin: left; animation: growX .8s cubic-bezier(.2, .8, .2, 1) both; }
+
+/* Passcode keypad keys replace the native keyboard: no grey tap flash, no selection, no zoom delay. */
+.keypad-key { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-2), var(--surface-3), var(--surface-2)) 0 0 / 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+dialog[open] { animation: scaleIn .28s var(--ease-spring); }
+dialog[open]::backdrop { animation: fadeIn .2s ease both; }
+
+/* Theme switches cross-fade instead of snapping. ThemeProvider holds this class on <html> for a
+   few hundred ms after the change; like every transition here it dies under reduced motion. */
 .theme-anim *, .theme-anim *::before, .theme-anim *::after {
-  transition: background-color .32s ease, border-color .32s ease, color .32s ease,
-    fill .32s ease, stroke .32s ease, box-shadow .32s ease, outline-color .32s ease;
+  transition: background-color .3s ease, border-color .3s ease, color .3s ease,
+    fill .3s ease, stroke .3s ease, box-shadow .3s ease, outline-color .3s ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
-/* ---- shared components ---- */
+/* ---- shared components (heights 30 / 38 / 44, radius 8–11, press scales to 97%) ---- */
 @layer components {
   .btn {
-    @apply inline-flex h-[36px] items-center justify-center gap-2 whitespace-nowrap rounded-[9px] border border-line bg-surface-2 px-3.5 text-[13.5px] font-medium text-ink transition duration-150 hover:border-line-strong hover:bg-surface-3 active:scale-[.98] disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex h-[38px] shrink-0 items-center justify-center gap-[7px] whitespace-nowrap rounded-[10px] border border-line-strong bg-surface px-3.5 text-[13.5px] font-semibold text-ink transition-[background-color,border-color,color,transform] duration-150 hover:bg-surface-2 active:scale-[.97] disabled:pointer-events-none disabled:opacity-50;
   }
-  .btn-primary { @apply border-accent bg-accent font-semibold text-accent-ink hover:bg-accent hover:opacity-90; }
-  .btn-ghost { @apply border-transparent bg-transparent text-muted hover:border-transparent hover:bg-surface-2 hover:text-ink; }
-  .btn-danger { @apply hover:border-danger/50 hover:text-danger; }
-  .btn-icon { @apply w-[36px] px-0; }
-  .btn-lg { @apply h-[42px] rounded-[10px] px-5 text-[14.5px]; }
+  .btn-primary { @apply border-transparent bg-accent px-4 text-accent-ink hover:bg-accent-hover; }
+  .btn-ghost { @apply border-transparent bg-transparent text-muted hover:bg-surface-2 hover:text-ink; }
+  .btn-danger { @apply border-transparent bg-danger-soft text-danger-text hover:border-danger hover:bg-danger-soft; }
+  .btn-danger-solid { @apply border-transparent bg-danger text-white hover:bg-danger hover:brightness-110; }
+  .btn-ok { @apply border-ok bg-ok-soft text-ok hover:bg-ok-soft; }
+  .btn-icon { @apply w-[38px] px-0; }
+  .btn-sm { @apply h-[30px] rounded-[8px] px-2.5 text-[12.5px]; }
+  .btn-md { @apply h-[34px] rounded-[9px] px-3 text-[13px]; }
+  .btn-lg { @apply h-[44px] rounded-[11px] px-5 text-[14.5px] font-[650]; }
   .btn-wide { @apply w-full; }
-  .chip { @apply inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-[13px] font-semibold text-muted transition hover:border-line-strong hover:text-ink; }
-  .chip-on { @apply border-accent bg-accent text-accent-ink hover:text-accent-ink; }
-  /* Text inputs and textareas: one surface, one focus treatment. */
+  .btn-disabled { @apply border-transparent bg-surface-3 text-faint hover:bg-surface-3; }
+
+  .chip { @apply inline-flex h-8 shrink-0 items-center gap-[7px] rounded-full border border-line bg-surface px-3 text-[13px] font-medium text-muted transition hover:border-line-strong hover:text-ink; }
+  .chip-on { @apply border-ink bg-ink text-bg hover:border-ink hover:text-bg; }
+  .tag-pill { @apply inline-flex h-7 items-center rounded-full border border-line bg-surface-2 px-2.5 text-[12.5px] text-ink transition hover:border-accent; }
+
+  /* Every text input and textarea: one surface, one focus treatment. */
   .field {
-    @apply w-full rounded-[9px] border border-line bg-surface-2 px-3 py-2.5 text-[14px] text-ink outline-none transition placeholder:text-faint focus:border-line-strong focus:ring-[3px] focus:ring-ink/10;
+    @apply w-full rounded-[10px] border border-line-strong bg-field px-3 py-2.5 text-[14px] text-ink outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-faint focus:border-accent focus:shadow-[0_0_0_3px_var(--accent-ring)];
   }
-  .link-btn { @apply border-0 bg-transparent p-0 text-[13px] text-muted underline underline-offset-[3px] decoration-line-strong hover:text-ink; }
+  input.field, select.field { @apply h-[42px] py-0; }
+  .field-error { @apply border-danger focus:border-danger; }
+  .field-ok { @apply border-ok; }
+
+  .card { @apply rounded-card border border-line bg-surface; }
+  .card-hover { @apply transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-[3px] hover:border-line-strong hover:shadow-float; }
+  .panel { @apply rounded-2xl border border-line bg-surface p-5; }
+  .label-caps { @apply text-[11px] font-semibold uppercase tracking-[.1em] text-faint; }
+  .kbd { @apply inline-block rounded-[5px] border border-line-strong px-1.5 font-mono text-[11px] leading-[1.6] text-faint; }
+  .link-btn { @apply border-0 bg-transparent p-0 font-semibold text-accent transition hover:text-accent-hover; }
+  .menu { @apply rounded-[14px] border border-line-strong bg-surface p-1.5 shadow-float; }
+  .menu-item { @apply flex h-9 w-full items-center gap-2.5 rounded-[9px] px-2.5 text-left text-[13.5px] font-medium text-muted transition hover:bg-surface-2 hover:text-ink; }
+  .icon-tile { @apply grid shrink-0 place-items-center rounded-[12px] bg-accent-soft text-accent; }
+  .dialog { @apply m-auto overflow-hidden rounded-[20px] border border-line-strong bg-surface p-0 text-ink shadow-float; }
+  .code-surface { @apply bg-code text-[var(--t-text)]; }
+}
+
+/* A code preview that fades into its own background at the bottom. */
+.code-fade { position: relative; }
+.code-fade::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 32px;
+  background: linear-gradient(transparent, var(--code-bg)); pointer-events: none;
 }
 
 /* ---- rich notes (Tiptap) ----
@@ -162,15 +215,14 @@ dialog[open] { animation: pop .28s var(--ease-out-expo); }
 .note-prose > :first-child { margin-top: 0; }
 .note-prose > :last-child { margin-bottom: 0; }
 .note-prose p { margin: .55em 0; }
-.note-prose h1, .note-prose h2, .note-prose h3 { margin: 1em 0 .4em; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; }
+.note-prose h1, .note-prose h2, .note-prose h3 { margin: 1em 0 .4em; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; }
 .note-prose h1 { font-size: 1.5em; }
 .note-prose h2 { font-size: 1.25em; }
 .note-prose h3 { font-size: 1.08em; }
 .note-prose ul, .note-prose ol { margin: .55em 0; padding-left: 1.35em; }
 .note-prose ul { list-style: disc; }
 .note-prose ol { list-style: decimal; }
-/* Check lists: Tiptap's TaskItem renders `li > label(checkbox) + div(content)`, so the marker
-   is gone and the row becomes a flex line that lines up however long the item is. */
+/* Check lists: Tiptap's TaskItem renders `li > label(checkbox) + div(content)`. */
 .note-prose ul[data-type="taskList"] { list-style: none; padding-left: 0; }
 .note-prose ul[data-type="taskList"] li { display: flex; align-items: flex-start; gap: .5em; }
 .note-prose ul[data-type="taskList"] li > label { flex: 0 0 auto; margin-top: .25em; line-height: 0; }
@@ -182,24 +234,23 @@ dialog[open] { animation: pop .28s var(--ease-out-expo); }
 .note-prose ul[data-type="taskList"] li[data-checked="true"] > div { color: var(--muted); text-decoration: line-through; }
 .note-prose li { margin: .2em 0; }
 .note-prose li > p { margin: 0; }
-.note-prose blockquote { margin: .7em 0; padding-left: .9em; color: var(--muted); }
+.note-prose blockquote { margin: .7em 0; padding-left: .9em; border-left: 2px solid var(--line-strong); color: var(--muted); }
 .note-prose hr { margin: 1.1em 0; border: 0; border-top: 1px solid var(--line); }
-.note-prose a { color: var(--t-prop); text-decoration: underline; text-underline-offset: 2px; }
+.note-prose a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 .note-prose strong { font-weight: 700; }
 .note-prose s { color: var(--muted); }
 .note-prose code {
-  border: 1px solid var(--line); border-radius: 5px; background: var(--surface-3);
+  border: 1px solid var(--line); border-radius: 5px; background: var(--surface-2);
   padding: .08em .34em; font-family: var(--font-mono); font-size: .88em;
 }
 .note-prose pre {
-  margin: .7em 0; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--bg);
-  padding: .75em 1em; overflow-x: auto; font-family: var(--font-mono);
+  margin: .7em 0; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--code-bg);
+  padding: .75em 1em; overflow-x: auto; font-family: var(--font-mono); color: var(--t-text);
   font-size: 13px; line-height: 1.7; tab-size: 2; white-space: pre;
 }
-.note-prose pre code { border: 0; border-radius: 0; background: none; padding: 0; font-size: 1em; color: var(--text); }
+.note-prose pre code { border: 0; border-radius: 0; background: none; padding: 0; font-size: 1em; color: inherit; }
 
-/* Images in a note. The reference is resolved to one of the snippet's own images by the node
-   view, so these styles hold for both the editor and every read-only view. */
+/* Images in a note. */
 .note-prose .note-img { margin: .75em 0; }
 .note-prose .note-img img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line-strong); border-radius: 12px; }
 .note-prose .note-img-missing {
@@ -212,23 +263,19 @@ dialog[open] { animation: pop .28s var(--ease-out-expo); }
   outline: 2px solid var(--accent); outline-offset: 2px;
 }
 
-/* The writing surface: taller than one line, and a placeholder where a note is empty. */
 .note-prose.note-edit { min-height: 138px; padding: 12px 14px; }
-/* A page is the whole snippet, so its writing surface is much taller. */
 .note-prose.note-edit-page { min-height: 420px; }
 .note-prose p.is-editor-empty:first-child::before {
   content: attr(data-placeholder); float: left; height: 0; color: var(--faint); pointer-events: none;
 }
-/* The read-only page on the detail and share screens reads like a real page, not a note.
-   `NoteView` puts `note-page` on the wrapper, with `.note-prose` on the content inside it. */
 .note-page .note-prose { font-size: 16px; line-height: 1.75; }
 .note-page .note-prose h1 { font-size: 1.9em; }
 .note-page .note-prose h2 { font-size: 1.45em; }
 .note-page .note-prose h3 { font-size: 1.2em; }
 .note-page .note-prose p { margin: .7em 0; }
 
-/* highlight.js tokens, mapped onto the app's palette rather than a foreign theme. */
-.note-prose .hljs-comment, .note-prose .hljs-quote { color: var(--t-com); font-style: italic; }
+/* highlight.js tokens, mapped onto the app's palette. */
+.note-prose .hljs-comment, .note-prose .hljs-quote { color: var(--t-com); }
 .note-prose .hljs-keyword, .note-prose .hljs-doctag, .note-prose .hljs-meta, .note-prose .hljs-literal,
 .note-prose .hljs-selector-tag, .note-prose .hljs-operator { color: var(--t-kw); }
 .note-prose .hljs-string, .note-prose .hljs-regexp, .note-prose .hljs-symbol, .note-prose .hljs-bullet,

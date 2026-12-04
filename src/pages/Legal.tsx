@@ -6,7 +6,7 @@ import { ADMIN_EMAIL } from "../lib/admin";
 /**
  * Privacy Policy and Terms of Service. Public routes (rendered outside the auth gate — a
  * logged-out visitor must be able to read them before signing up). Typography reuses the
- * `.note-page .note-prose` scale so the documents read exactly like a SnippetVault Page.
+ * `.note-page .note-prose` scale so the documents read exactly like a Kept Page.
  */
 
 const UPDATED = "October 16, 2026";
@@ -24,7 +24,7 @@ function Shell({ title, toc, children }: { title: string; toc: TocItem[]; childr
   const other = pathname === "/privacy" ? { to: "/terms", label: "Terms of Service" } : { to: "/privacy", label: "Privacy Policy" };
   const isPrivacy = pathname === "/privacy";
 
-  useEffect(() => { document.title = `${title} · SnippetVault`; }, [title]);
+  useEffect(() => { document.title = `${title} · Kept`; }, [title]);
 
   const navLink = (to: string, label: string, active: boolean) => (
     <Link to={to} aria-current={active ? "page" : undefined}
@@ -39,7 +39,7 @@ function Shell({ title, toc, children }: { title: string; toc: TocItem[]; childr
         <div className="mx-auto flex max-w-[840px] items-center gap-3 px-4 py-3.5">
           <Link to="/" className="flex items-center gap-2.5">
             <LogoMark size={26} />
-            <span className="text-[15px] font-bold tracking-tight">SnippetVault</span>
+            <span className="text-[15px] font-bold tracking-tight">Kept</span>
           </Link>
           <nav aria-label="Legal documents" className="ml-auto flex items-center gap-1 text-[13.5px] font-semibold">
             {navLink("/privacy", "Privacy", isPrivacy)}
@@ -53,7 +53,7 @@ function Shell({ title, toc, children }: { title: string; toc: TocItem[]; childr
         <p className="mt-1.5 text-[13px] text-faint">Last updated {UPDATED}</p>
 
         <nav aria-label="On this page" className="mt-6 rounded-card border border-line bg-surface p-4 sm:p-5">
-          <p className="mb-2.5 text-[11px] font-bold uppercase tracking-[.12em] text-faint">On this page</p>
+          <p className="mb-2.5 label-caps">On this page</p>
           <ul className="grid gap-y-1.5 text-[13.5px] sm:grid-cols-2 sm:gap-x-6">
             {toc.map((t) => (
               <li key={t.id}>
@@ -69,7 +69,7 @@ function Shell({ title, toc, children }: { title: string; toc: TocItem[]; childr
 
         <footer className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5 text-[13.5px]">
           <Link to={other.to} className="text-muted underline underline-offset-4 hover:text-ink">{other.label} →</Link>
-          <Link to="/" className="text-muted underline underline-offset-4 hover:text-ink">Back to SnippetVault</Link>
+          <Link to="/" className="text-muted underline underline-offset-4 hover:text-ink">Back to Kept</Link>
         </footer>
       </main>
     </div>
@@ -98,14 +98,14 @@ export function Privacy() {
   return (
     <Shell title="Privacy Policy" toc={PRIVACY_TOC}>
       <p>
-        <strong>The short version:</strong> SnippetVault stores what you put into it — no ads, no
+        <strong>The short version:</strong> Kept stores what you put into it — no ads, no
         analytics SDKs, no tracking, no selling data. Everything you save in the <strong>Vault</strong> is
         encrypted on your device before it ever reaches a server, so nobody but you can read it.
       </p>
 
       <h2 id="overview">1. Overview</h2>
       <p>
-        This Privacy Policy explains how SnippetVault (“the Service”, “we”, “us”) collects, uses,
+        This Privacy Policy explains how Kept (“the Service”, “we”, “us”) collects, uses,
         stores and protects information when you use our website, the installed app (PWA), and every
         feature: your account, your library of snippets and Pages, public share links, the optional
         encrypted Vault, the in-browser code runner, and offline sync.
@@ -257,7 +257,7 @@ export function Terms() {
   return (
     <Shell title="Terms of Service" toc={TERMS_TOC}>
       <p>
-        These Terms of Service (“Terms”) are a binding agreement between you and SnippetVault (“the
+        These Terms of Service (“Terms”) are a binding agreement between you and Kept (“the
         Service”, “we”, “us”). Please read them together with our{" "}
         <Link to="/privacy">Privacy Policy</Link>, which is incorporated by reference.
       </p>
@@ -272,7 +272,7 @@ export function Terms() {
 
       <h2 id="service">2. The service</h2>
       <p>
-        SnippetVault is a personal snippet manager: a searchable library of code snippets and Pages with
+        Kept is a personal snippet manager: a searchable library of code snippets and Pages with
         tags, groups, favourites, images, version history, realtime sync across devices, offline access,
         installable-app (PWA) support, read-only public share links, an optional client-side encrypted
         Vault, and an in-browser runner for JavaScript, TypeScript and Python. The Service is currently

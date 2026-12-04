@@ -33,10 +33,12 @@ export function CommandPalette({ open, onClose, onSettings }: { open: boolean; o
     const actions: Item[] = [
       { id: "a-new", section: "Actions", label: "New snippet", icon: "plus", run: go("/new") },
       { id: "a-lib", section: "Actions", label: "All snippets", icon: "library", run: go("/") },
-      { id: "a-fav", section: "Actions", label: "Favourites", icon: "star", run: go("/favorites") },
+      { id: "a-fav", section: "Actions", label: "Favorites", icon: "star", run: go("/favorites") },
       { id: "a-ins", section: "Actions", label: "Insights", icon: "chart", run: go("/insights") },
+      { id: "a-col", section: "Actions", label: "Collections", icon: "folder", run: go("/groups") },
+      { id: "a-vault", section: "Actions", label: "Open Vault", icon: "shield", run: go("/vault") },
       { id: "a-trash", section: "Actions", label: "Trash", icon: "trash", run: go("/trash") },
-      { id: "a-theme", section: "Actions", label: "Toggle light / dark  (D)", icon: "sun", run: toggleTheme },
+      { id: "a-theme", section: "Actions", label: "Toggle light / dark", icon: "sun", run: toggleTheme },
       { id: "a-set", section: "Actions", label: "Settings", icon: "sliders", run: onSettings },
     ];
     const needle = q.trim().toLowerCase();
@@ -69,7 +71,9 @@ export function CommandPalette({ open, onClose, onSettings }: { open: boolean; o
   let lastSection = "";
   return (
     <dialog ref={ref} onClose={onClose} onClick={(e) => { if (e.target === ref.current) onClose(); }}
-      className="m-auto mt-[12vh] w-[min(620px,calc(100vw-28px))] max-h-[min(86vh,760px)] flex-col overflow-hidden rounded-[20px] border border-line-strong bg-surface p-0 text-ink shadow-[0_40px_100px_-20px_rgba(0,0,0,.7)] open:flex">
+      className="dialog mt-[12vh] max-h-[min(86vh,760px)] w-[min(620px,calc(100vw-28px))] flex-col open:flex">
+      <div className="flex items-center gap-3 border-b border-line px-5">
+      <Icon name="search" size={18} className="shrink-0 text-faint" />
       <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search snippets or run a command…"
         aria-label="Command palette"
         onKeyDown={(e) => {
@@ -77,23 +81,33 @@ export function CommandPalette({ open, onClose, onSettings }: { open: boolean; o
           else if (e.key === "ArrowUp") { e.preventDefault(); setIdx((i) => Math.max(i - 1, 0)); }
           else if (e.key === "Enter") { e.preventDefault(); run(items[idx]); }
         }}
-        className="border-0 border-b border-line bg-transparent px-6 py-[18px] text-[17px] text-ink outline-none placeholder:text-faint" />
-      <div className="max-h-[52vh] overflow-y-auto p-2" role="listbox">
+        className="min-w-0 flex-1 border-0 bg-transparent py-[18px] text-[17px] text-ink outline-none placeholder:text-faint" />
+      <span className="kbd">esc</span>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto p-2" role="listbox">
         {items.length === 0 && <div className="p-7 text-center text-muted">No matches for “{q}”.</div>}
         {items.map((it, i) => {
           const head = it.section !== lastSection ? (lastSection = it.section) : null;
           return (
             <div key={it.id}>
-              {head && <div className="px-3 pb-1 pt-2.5 text-[11px] font-bold uppercase tracking-[.1em] text-faint">{head}</div>}
+              {head && <div className="px-3 pb-1 pt-2.5 label-caps">{head}</div>}
               <button role="option" aria-selected={i === idx} onMouseMove={() => setIdx(i)} onClick={() => run(it)}
-                className={`flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-left ${i === idx ? "bg-accent/15" : ""}`}>
-                {it.icon ? <Icon name={it.icon} className="text-muted" /> : <LangIcon lang={it.lang ?? "Other"} size={18} />}
+                className={`flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-left ${i === idx ? "bg-accent-soft" : ""}`}>
+                <span className="grid size-7 shrink-0 place-items-center rounded-lg border border-line bg-surface-2 text-muted">
+                  {it.icon ? <Icon name={it.icon} size={15} /> : <LangIcon lang={it.lang ?? "Other"} size={9} />}
+                </span>
                 <span className="flex-1 truncate font-medium">{it.label}</span>
                 {it.sub && <span className="text-xs text-faint">{it.sub}</span>}
+                {i === idx && <Icon name="arrowRight" size={14} className="text-faint" />}
               </button>
             </div>
           );
         })}
+      </div>
+      <div className="hidden items-center gap-4 border-t border-line px-4 py-2.5 text-[12px] text-faint sm:flex">
+        <span className="flex items-center gap-1.5"><span className="kbd">↑</span><span className="kbd">↓</span>to move</span>
+        <span className="flex items-center gap-1.5"><span className="kbd">↵</span>to open</span>
+        <span className="ml-auto flex items-center gap-1.5"><span className="kbd">⌘K</span>to toggle</span>
       </div>
     </dialog>
   );

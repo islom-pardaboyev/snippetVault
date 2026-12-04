@@ -9,12 +9,12 @@ export function Offline({ onRetry }: { onRetry?: () => void }) {
     <div className="grid min-h-screen place-items-center px-5 py-7">
       <div className="anim-rise mx-auto w-full max-w-[520px] text-center">
         <div className="mb-8 flex justify-center"><Logo /></div>
-        <div className="mx-auto grid size-[72px] place-items-center rounded-[20px] border border-line-strong bg-surface-2 text-ink">
+        <div className="mx-auto grid size-[72px] place-items-center rounded-[20px] border border-line-strong bg-warn-soft text-warn">
           <Icon name="wifioff" size={38} />
         </div>
         <h1 className="mb-2.5 mt-6 text-[clamp(24px,4vw,32px)] font-semibold tracking-[-0.03em]">You're offline</h1>
         <p className="mx-auto mb-6 max-w-[44ch] text-muted">
-          SnippetVault can't reach the internet right now. Sign in once while online and your vault will open offline from then on.
+          Kept can't reach the internet right now. Sign in once while online and your library will open offline from then on.
         </p>
         <ul className="mb-6 grid gap-2 text-left">
           {[
@@ -23,7 +23,7 @@ export function Offline({ onRetry }: { onRetry?: () => void }) {
             "Check your Wi‑Fi or mobile data, then try again.",
           ].map((t) => (
             <li key={t} className="flex items-start gap-2.5 rounded-xl border border-line bg-surface px-3.5 py-3 text-sm text-muted">
-              <Icon name="check" size={16} className="mt-0.5 text-muted" />{t}
+              <Icon name="check" size={16} className="mt-0.5 text-ok" />{t}
             </li>
           ))}
         </ul>
@@ -31,7 +31,7 @@ export function Offline({ onRetry }: { onRetry?: () => void }) {
           <Icon name="refresh" /> Try again
         </button>
         <div className="mt-[18px] inline-flex items-center gap-2 text-[13px] text-muted">
-          <span className={`size-2 rounded-full ${online ? "bg-ink" : "bg-danger"}`} />
+          <span className={`size-2 rounded-full ${online ? "bg-ok" : "bg-danger"}`} />
           {online ? "Connection is back" : "No connection"}
         </div>
       </div>

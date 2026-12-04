@@ -47,11 +47,11 @@ export function Vault() {
   if (status === "locked") return <UnlockCard />;
 
   return (
-    <div className="anim-rise mx-auto max-w-[1240px]">
+    <div className="anim-rise mx-auto max-w-[1200px]">
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <div className="flex-1">
-          <h1 className="flex items-center gap-2.5 text-[clamp(26px,3.2vw,36px)] font-bold leading-[1.1] tracking-[-0.04em]">
-            <span className="grid size-9 place-items-center rounded-xl bg-accent/15 text-accent"><Icon name="shield" size={22} /></span>
+          <h1 className="flex items-center gap-2.5 text-[30px] font-bold leading-[1.1] tracking-[-0.04em]">
+            <span className="grid size-9 place-items-center rounded-xl bg-accent-soft text-accent"><Icon name="shield" size={22} /></span>
             Vault
           </h1>
           <p className="mt-1 text-sm text-muted">
@@ -66,14 +66,14 @@ export function Vault() {
 
       {entries.length === 0 ? (
         gallery.length === 0 && audioGallery.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-line-strong bg-surface px-5 py-[64px] text-center">
-            <div className="mx-auto mb-[18px] grid size-[54px] place-items-center rounded-2xl bg-accent/15 text-accent"><Icon name="shield" size={26} /></div>
-            <h2 className="mb-1.5 text-[22px] font-bold tracking-tight">Your vault is empty</h2>
+          <div className="rounded-[20px] border-[1.5px] border-dashed border-line-strong bg-surface px-5 py-16 text-center">
+            <div className="mx-auto mb-4 grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent"><Icon name="shield" size={26} /></div>
+            <h2 className="mb-1.5 text-[21px] font-bold tracking-[-0.03em]">Your Vault is empty</h2>
             <p className="mx-auto mb-[22px] max-w-[44ch] text-muted">
               Open any snippet and choose <b className="text-ink">Move to Vault</b> to lock it away. Locked items are
               encrypted on this device before they reach the server.
             </p>
-            <Link to="/" className="btn btn-primary btn-lg"><Icon name="library" /> Go to library</Link>
+            <Link to="/" className="btn btn-primary h-10"><Icon name="library" size={16} /> Go to library</Link>
           </div>
         ) : (
           /* The gallery below has content, so don't claim the vault is entirely empty —
@@ -174,7 +174,7 @@ function GallerySection() {
     <section className="mt-10 rounded-card border border-line bg-surface p-5">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-[13px] font-bold uppercase tracking-[.1em] text-faint">
+          <h2 className="flex items-center gap-2 label-caps">
             <Icon name="image" size={15} className="text-accent" />
             Images{" "}{total > 0 && <span className="text-muted">· {total}</span>}
           </h2>
@@ -232,7 +232,7 @@ function SettingsFoot({ items }: { items: number }) {
 
   return (
     <section className="mt-10 rounded-card border border-line bg-surface p-5">
-      <h2 className="text-[11px] font-bold uppercase tracking-[.1em] text-faint">Vault settings</h2>
+      <h2 className="label-caps">Vault settings</h2>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <div className="min-w-[200px] flex-1">
           <div className="font-semibold">Change passphrase</div>
@@ -245,7 +245,7 @@ function SettingsFoot({ items }: { items: number }) {
           <input type="password" autoComplete="current-password" placeholder="Current passphrase" value={current} onChange={(e) => setCurrent(e.target.value)} className={INPUT} />
           <input type="password" autoComplete="new-password" placeholder="New passphrase (8+ characters)" value={next} onChange={(e) => setNext(e.target.value)} className={INPUT} />
           <PwMeter pw={next} min={8} />
-          {err && <p className="text-[13px] text-danger">{err}</p>}
+          {err && <p className="text-[13px] text-danger-text">{err}</p>}
           <button className="btn btn-primary" disabled={busy || !current || !passwordValid(next)}>{busy ? "Updating…" : "Update passphrase"}</button>
         </form>
       )}
@@ -258,7 +258,7 @@ function VaultCard({ entry, index }: { entry: VaultEntry; index: number }) {
   const preview: string[] = page ? [] : highlightLines(entry.code.split("\n").slice(0, 6).join("\n"), entry.language);
   return (
     <Link to={`/vault/${entry.id}`} style={{ animationDelay: `${Math.min(index, 12) * 28}ms` }}
-      className="group anim-rise flex flex-col gap-3 rounded-card border border-line bg-surface p-4 transition duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[0_18px_40px_-22px_rgba(0,0,0,.6)]">
+      className="group anim-rise flex flex-col gap-3 rounded-card border border-line bg-surface p-4 transition duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-float">
       <div className="flex items-center gap-2 text-[12.5px] font-semibold text-muted">
         <LangIcon lang={entry.language} size={17} />
         {entry.language}
@@ -308,15 +308,15 @@ function SetupCard({ onCreated }: { onCreated(key: string): void }) {
 
   return (
     <div className="anim-rise mx-auto max-w-[560px]">
-      <div className="mb-4 grid size-12 place-items-center rounded-2xl bg-accent/15 text-accent"><Icon name="shield" size={24} /></div>
-      <h1 className="mb-1.5 text-[26px] font-bold tracking-tight">Set up your Vault</h1>
+      <div className="mb-4 grid size-11 place-items-center rounded-[12px] bg-accent-soft text-accent"><Icon name="shield" size={24} /></div>
+      <h1 className="mb-1.5 text-[28px] font-bold tracking-[-0.035em]">Set up your Vault</h1>
       <p className="mb-5 text-muted">
         The Vault keeps your most sensitive snippets encrypted on this device before they ever reach the
         server. Even we can't read them — only your passphrase unlocks them.
       </p>
       <form onSubmit={submit} className="grid gap-3">
         <label className="relative block">
-          <span className="mb-1.5 block text-[12.5px] font-semibold text-muted">Passphrase</span>
+          <span className="mb-1.5 block text-[13px] font-medium">Passphrase</span>
           <input type={show ? "text" : "password"} autoComplete="new-password" value={pass} onChange={(e) => setPass(e.target.value)} className={`${INPUT} pr-11`} placeholder="At least 8 characters" />
           <button type="button" aria-label={show ? "Hide" : "Show"} onClick={() => setShow((s) => !s)}
             className="absolute bottom-0 right-1.5 grid h-[46px] w-9 place-items-center text-muted hover:text-ink">
@@ -324,22 +324,22 @@ function SetupCard({ onCreated }: { onCreated(key: string): void }) {
           </button>
         </label>
         <label className="block">
-          <span className="mb-1.5 block text-[12.5px] font-semibold text-muted">Confirm passphrase</span>
+          <span className="mb-1.5 block text-[13px] font-medium">Confirm passphrase</span>
           <input type={show ? "text" : "password"} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className={INPUT} placeholder="Type it again" />
         </label>
         <div className="rounded-[10px] border border-line bg-surface-2/60 px-3.5 py-3">
-          <span className="mb-1 block text-[11px] font-bold uppercase tracking-[.1em] text-faint">Passphrase requirements</span>
+          <span className="mb-1 block label-caps">Passphrase requirements</span>
           <PwMeter pw={pass} confirm={confirm} min={8} />
         </div>
         <label className="flex items-start gap-2.5 rounded-[10px] border border-line bg-surface-2 px-3 py-2.5">
           <input type="checkbox" checked={withRecovery} onChange={(e) => setWithRecovery(e.target.checked)} className="mt-0.5 size-4 accent-[var(--accent)]" />
           <span className="text-[13px] text-muted">Generate a <b className="text-ink">recovery key</b> — a one-time code to get back in if you forget the passphrase. Recommended.</span>
         </label>
-        <p className="rounded-[10px] border border-danger/30 bg-danger/10 px-3 py-2.5 text-[13px] text-danger">
+        <p className="rounded-[10px] border border-danger bg-danger-soft px-3 py-2.5 text-[13px] text-danger-text">
           <b>Important:</b> nobody can reset this passphrase. Without it — and without the recovery key — the locked
           snippets are gone for good.
         </p>
-        {err && <p className="text-[13px] text-danger">{err}</p>}
+        {err && <p className="text-[13px] text-danger-text">{err}</p>}
         <button className="btn btn-primary btn-lg" disabled={busy || !passwordValid(pass, confirm)}>{busy ? "Creating…" : "Create vault"}</button>
       </form>
     </div>
@@ -351,13 +351,13 @@ function RecoveryCard({ recoveryKey, onDone }: { recoveryKey: string; onDone(): 
   const [ack, setAck] = useState(false);
   return (
     <div className="anim-rise mx-auto max-w-[560px]">
-      <div className="mb-4 grid size-12 place-items-center rounded-2xl bg-accent/15 text-accent"><Icon name="key" size={24} /></div>
-      <h1 className="mb-1.5 text-[26px] font-bold tracking-tight">Save your recovery key</h1>
+      <div className="mb-4 grid size-11 place-items-center rounded-[12px] bg-accent-soft text-accent"><Icon name="key" size={24} /></div>
+      <h1 className="mb-1.5 text-[28px] font-bold tracking-[-0.035em]">Save your recovery key</h1>
       <p className="mb-5 text-muted">This is shown once. Store it somewhere safe and offline — a password manager or on paper. It's the only way back in if you forget your passphrase.</p>
       <div className="break-all rounded-[14px] border border-line-strong bg-surface-2 px-4 py-4 font-mono text-[15px] tracking-wider">{recoveryKey}</div>
       <div className="mt-3 flex flex-wrap gap-2.5">
         <button className="btn" onClick={async () => { if (await copyText(recoveryKey)) toast("Recovery key copied"); }}><Icon name="copy" size={16} /> Copy</button>
-        <button className="btn" onClick={() => downloadFile("snippetvault-recovery-key.txt", recoveryKey + "\n")}><Icon name="download" size={16} /> Download</button>
+        <button className="btn" onClick={() => downloadFile("kept-recovery-key.txt", recoveryKey + "\n")}><Icon name="download" size={16} /> Download</button>
       </div>
       <label className="mt-5 flex items-center gap-2.5">
         <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} className="size-4 accent-[var(--accent)]" />
@@ -402,8 +402,8 @@ function UnlockCard() {
 
   return (
     <div className="anim-rise mx-auto max-w-[460px]">
-      <div className="mb-4 grid size-12 place-items-center rounded-2xl bg-accent/15 text-accent"><Icon name="lock" size={24} /></div>
-      <h1 className="mb-1.5 text-[26px] font-bold tracking-tight">{recovering ? "Reset your passphrase" : "Vault locked"}</h1>
+      <div className="mb-4 grid size-11 place-items-center rounded-[12px] bg-accent-soft text-accent"><Icon name="lock" size={24} /></div>
+      <h1 className="mb-1.5 text-[28px] font-bold tracking-[-0.035em]">{recovering ? "Reset your passphrase" : "Vault locked"}</h1>
       <p className="mb-5 text-muted">
         {recovering
           ? "Enter your recovery key and choose a new passphrase. Everything in the vault stays readable, and your recovery key keeps working."
@@ -411,7 +411,7 @@ function UnlockCard() {
       </p>
       <form onSubmit={submit} className="grid gap-3">
         <label className="relative block">
-          <span className="mb-1.5 block text-[12.5px] font-semibold text-muted">{recovering ? "Recovery key" : "Passphrase"}</span>
+          <span className="mb-1.5 block text-[13px] font-medium">{recovering ? "Recovery key" : "Passphrase"}</span>
           <input autoFocus type={recovering || show ? "text" : "password"} autoComplete="off" value={value} onChange={(e) => setValue(e.target.value)}
             className={`${INPUT} ${recovering ? "" : "pr-11"}`} placeholder={recovering ? "XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" : "Your passphrase"} />
           {!recovering && (
@@ -422,15 +422,15 @@ function UnlockCard() {
         {recovering && (
           <>
             <label className="block">
-              <span className="mb-1.5 block text-[12.5px] font-semibold text-muted">New passphrase</span>
+              <span className="mb-1.5 block text-[13px] font-medium">New passphrase</span>
               <input type={show ? "text" : "password"} autoComplete="new-password" value={pass} onChange={(e) => setPass(e.target.value)} className={INPUT} placeholder="At least 8 characters" />
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-[12.5px] font-semibold text-muted">Confirm new passphrase</span>
+              <span className="mb-1.5 block text-[13px] font-medium">Confirm new passphrase</span>
               <input type={show ? "text" : "password"} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className={INPUT} placeholder="Type it again" />
             </label>
             <div className="rounded-[10px] border border-line bg-surface-2/60 px-3.5 py-3">
-              <span className="mb-1 block text-[11px] font-bold uppercase tracking-[.1em] text-faint">Passphrase requirements</span>
+              <span className="mb-1 block label-caps">Passphrase requirements</span>
               <PwMeter pw={pass} confirm={confirm} min={8} />
             </div>
             <label className="flex items-center gap-2 text-[13px] text-muted">
@@ -438,7 +438,7 @@ function UnlockCard() {
             </label>
           </>
         )}
-        {err && <p role="alert" className="text-[13px] text-danger">{err}</p>}
+        {err && <p role="alert" className="text-[13px] text-danger-text">{err}</p>}
         <button className="btn btn-primary btn-lg" disabled={busy || !value || (recovering && !passwordValid(pass, confirm))}>
           {busy ? (recovering ? "Resetting…" : "Unlocking…") : recovering ? "Set new passphrase and unlock" : "Unlock"}
         </button>
@@ -485,8 +485,8 @@ function ResetVault() {
   }
   const n = items.length, m = gallery.length, a = audioGallery.length;
   return (
-    <form onSubmit={wipe} className="mt-8 grid gap-3 rounded-[14px] border border-danger/40 bg-danger/10 p-4">
-      <h2 className="text-[15px] font-bold text-danger">Reset the vault</h2>
+    <form onSubmit={wipe} className="mt-8 grid gap-3 rounded-[14px] border border-danger bg-danger-soft p-4">
+      <h2 className="text-[15px] font-bold text-danger-text">Reset the vault</h2>
       <p className="text-[13px] text-muted">
         This permanently deletes everything in your vault: <b className="text-ink">{n} item{n === 1 ? "" : "s"}</b>
         {m > 0 && <>, <b className="text-ink">{m} image{m === 1 ? "" : "s"}</b></>}
@@ -495,13 +495,13 @@ function ResetVault() {
         new vault with a new passphrase.
       </p>
       <label className="block">
-        <span className="mb-1.5 block text-[12.5px] font-semibold text-muted">Type <b className="text-ink">RESET</b> to confirm</span>
+        <span className="mb-1.5 block text-[13px] font-medium">Type <b className="text-ink">RESET</b> to confirm</span>
         <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" className={INPUT} placeholder="RESET" />
       </label>
-      {err && <p role="alert" className="text-[13px] text-danger">{err}</p>}
+      {err && <p role="alert" className="text-[13px] text-danger-text">{err}</p>}
       <div className="flex justify-end gap-2.5">
         <button type="button" className="btn" onClick={() => { setOpen(false); setTyped(""); setErr(""); }} disabled={busy}>Cancel</button>
-        <button className="btn btn-danger !border-danger !bg-danger !text-white font-semibold" disabled={busy || typed.trim() !== "RESET"}>
+        <button className="btn btn-danger-solid" disabled={busy || typed.trim() !== "RESET"}>
           {busy ? "Deleting…" : "Delete vault and start over"}
         </button>
       </div>
@@ -652,7 +652,7 @@ export function VaultDetail() {
     .filter((nid) => !images.some((im) => im.id === nid) && !unreachable.has(nid));
 
   return (
-    <div className="anim-rise mx-auto max-w-[1240px]">
+    <div className="anim-rise mx-auto max-w-[1200px]">
       <Link to="/vault" className="mb-4 inline-flex items-center gap-1 font-medium text-muted hover:text-ink"><Icon name="back" /> Vault</Link>
       <div className="flex flex-wrap items-start gap-5">
         <div className="min-w-0 flex-1">
@@ -697,7 +697,7 @@ export function VaultDetail() {
 
           {hasNoteText(entry.notes) && (
             <div className="mt-6 rounded-card border border-line bg-surface p-5">
-              <h2 className="mb-2 text-[13px] font-bold uppercase tracking-[.1em] text-faint">Notes</h2>
+              <h2 className="mb-2 label-caps">Notes</h2>
               <NoteView html={entry.notes} images={images} />
               {missingNoteImages.length > 0 && (
                 <button className="btn mt-3 !h-8 !px-3 text-[12.5px]" onClick={() => decryptNoteImages(missingNoteImages)} disabled={decrypting}>
@@ -711,7 +711,7 @@ export function VaultDetail() {
       )}
 
       <div className="mt-6">
-        <h2 className="mb-2.5 text-[13px] font-bold uppercase tracking-[.1em] text-faint">
+        <h2 className="mb-2.5 label-caps">
           Images{total > 0 ? ` · ${images.length} of ${total} decrypted` : ""}
         </h2>
         <ImageGallery
@@ -739,8 +739,8 @@ export function VaultDetail() {
 function Card({ icon, title, children }: { icon: "shield" | "lock"; title: string; children: ReactNode }) {
   return (
     <div className="anim-rise mx-auto max-w-[560px]">
-      <div className="mb-4 grid size-12 place-items-center rounded-2xl bg-accent/15 text-accent"><Icon name={icon} size={24} /></div>
-      <h1 className="mb-1.5 text-[26px] font-bold tracking-tight">{title}</h1>
+      <div className="mb-4 grid size-11 place-items-center rounded-[12px] bg-accent-soft text-accent"><Icon name={icon} size={24} /></div>
+      <h1 className="mb-1.5 text-[28px] font-bold tracking-[-0.035em]">{title}</h1>
       <p className="text-muted">{children}</p>
       <Link to="/" className="btn mt-5"><Icon name="library" size={16} /> Back to library</Link>
     </div>
