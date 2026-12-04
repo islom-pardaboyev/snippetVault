@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useAppLock } from "../hooks/applock";
 import { useAuth } from "../hooks/auth";
 import { Icon } from "./Icon";
@@ -54,14 +54,6 @@ export function LockScreen() {
     }
   };
 
-  /* The keypad has focus (there is no input to hold it), so Enter has to be wired up by hand —
-     preventDefault also stops the browser's implicit form submit firing a second time. */
-  const onEnter = (e: KeyboardEvent) => {
-    if (e.key !== "Enter") return;
-    e.preventDefault();
-    void submit();
-  };
-
   return (
     <div className="grid min-h-screen place-items-center px-6 py-8 sm:py-10">
       <div className="anim-rise w-full max-w-[360px] [animation-duration:.4s]">
@@ -73,7 +65,7 @@ export function LockScreen() {
           </p>
         </div>
 
-        <form onSubmit={(e) => { e.preventDefault(); void submit(); }} noValidate onKeyDown={onEnter}>
+        <form onSubmit={(e) => { e.preventDefault(); void submit(); }} noValidate>
           {/* key={fails} remounts the row on each failure so the shake plays again. */}
           <div key={fails} className={`pb-5 ${err ? "anim-shake" : ""}`}>
             <PasscodeDots filled={code.length} slots={4} invalid={!!err} />
