@@ -66,6 +66,7 @@ export default defineConfig(({ mode }) => ({
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,
+        importScripts: ["sw-migrate.js"],
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/__\//],
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
