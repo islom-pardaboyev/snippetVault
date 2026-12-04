@@ -35,7 +35,7 @@ export default defineConfig(({ mode }) => ({
     tailwindcss(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.svg", "apple-touch-icon.png"],
+      includeAssets: ["kept-favicon.svg", "kept-apple-touch-icon.png"],
       manifest: {
         id: "/",
         name: "Kept",
@@ -50,17 +50,22 @@ export default defineConfig(({ mode }) => ({
         categories: ["developer", "productivity"],
         share_target: { action: "/new", method: "GET", params: { title: "title", text: "text", url: "url" } } as never,
         icons: [
-          { src: "icon-192.png", sizes: "192x192", type: "image/png" },
-          { src: "icon-512.png", sizes: "512x512", type: "image/png" },
-          { src: "icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
-          { src: "favicon.svg", sizes: "any", type: "image/svg+xml" },
+          { src: "kept-icon-192.png", sizes: "192x192", type: "image/png" },
+          { src: "kept-icon-512.png", sizes: "512x512", type: "image/png" },
+          { src: "kept-icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+          { src: "kept-favicon.svg", sizes: "any", type: "image/svg+xml" },
         ],
         shortcuts: [
-          { name: "New snippet", url: "/new", icons: [{ src: "icon-192.png", sizes: "192x192" }] },
-          { name: "Favorites", url: "/favorites", icons: [{ src: "icon-192.png", sizes: "192x192" }] },
+          { name: "New snippet", url: "/new", icons: [{ src: "kept-icon-192.png", sizes: "192x192" }] },
+          { name: "Favorites", url: "/favorites", icons: [{ src: "kept-icon-192.png", sizes: "192x192" }] },
         ],
       },
       workbox: {
+        // Drop every cache from older builds and take over open tabs at once,
+        // so phones that installed the old app switch to this version.
+        cleanupOutdatedCaches: true,
+        skipWaiting: true,
+        clientsClaim: true,
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/__\//],
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
