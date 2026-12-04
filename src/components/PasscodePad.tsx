@@ -10,8 +10,8 @@ import { MAX_CODE_LEN } from "../lib/applock";
  * keylogger-style suggestions for something that should look like nothing at all. This
  * component contains no `<input>`, so focusing it can never raise a keyboard.
  *
- * Physical keyboards still work: digits and Backspace are handled on the focused pad, so on a
- * desktop you can simply type.
+ * Physical keyboards still work: digits, Backspace and Enter are read from the keyboard while the
+ * pad is active, so on a desktop you can simply type.
  */
 
 const DIGITS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"] as const;
@@ -69,14 +69,29 @@ export function PasscodePad({ value, onChange, disabled, label = "Passcode keypa
     onChange(value.slice(0, -1));
   }, [disabled, onChange, value]);
 
-  const onKey = (e: React.KeyboardEvent) => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (/^[0-9]$/.test(e.key)) { e.preventDefault(); press(e.key); }
-    else if (e.key === "Backspace" || e.key === "Delete") { e.preventDefault(); erase(); }
-  };
+  /* Desktop keyboard: while this keypad is active, digits, Backspace and Enter work wherever the
+     focus is — clicking the Unlock button or a neighbouring control must not stop typing. Keys
+     typed into a real text field (name, search, the editor) are left alone. */
+  useEffect(() => {
+    if (disabled) return;
+    const onWindowKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (/^[0-9]$/.test(e.key)) { e.preventDefault(); press(e.key); }
+      else if (e.key === "Backspace" || e.key === "Delete") { e.preventDefault(); erase(); }
+      else if (e.key === "Enter") {
+        // Submit the form this keypad sits in, as the Unlock / Continue button would.
+        const form = box.current?.closest("form");
+        if (form) { e.preventDefault(); form.requestSubmit(); }
+      }
+    };
+    window.addEventListener("keydown", onWindowKey);
+    return () => window.removeEventListener("keydown", onWindowKey);
+  }, [disabled, press, erase]);
 
   return (
-    <div ref={box} tabIndex={-1} role="group" aria-label={label} onKeyDown={onKey}
+    <div ref={box} tabIndex={-1} role="group" aria-label={label}
       className="mx-auto grid w-fit grid-cols-3 gap-3 outline-none sm:gap-3.5">
       {DIGITS.map((d) => (
         <button key={d} type="button" className={KEY_DIGIT} disabled={disabled}
