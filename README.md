@@ -1,16 +1,16 @@
-# SnippetVault
+# Kept
 
 A private, realtime, offline-first vault for the code you keep rewriting. Search it in a keystroke, copy it in another, run it in the browser, share it as a read-only link, and lock the sensitive things in an encrypted vault.
 
 [![CI](https://github.com/islom-pardaboyev/snippetVault/actions/workflows/ci.yml/badge.svg)](https://github.com/islom-pardaboyev/snippetVault/actions/workflows/ci.yml)
 
-![SnippetVault library](docs/screenshots/library.png)
+![Kept library](docs/screenshots/library.png)
 
 <p align="center">
   <img src="docs/screenshots/multi-select.gif" alt="Selecting several snippets in the library" width="720">
 </p>
 
-It runs as a **website**, an installable **PWA**, and a native **Android app** built from the same React code.
+It runs as a **website** and as an installable **PWA** on phones and desktops.
 
 ## Contents
 
@@ -19,7 +19,7 @@ It runs as a **website**, an installable **PWA**, and a native **Android app** b
 - [Quick start](#quick-start)
 - [Configuration](#configuration)
 - [Firebase setup](#firebase-setup)
-- [Android app](#android-app)
+- [Install as an app (PWA)](#install-as-an-app-pwa)
 - [Trash](#trash)
 - [Vault, app lock and sharing](#vault-app-lock-and-sharing)
 - [Admin](#admin)
@@ -38,7 +38,7 @@ It runs as a **website**, an installable **PWA**, and a native **Android app** b
 ### Library and search
 
 - **Realtime sync, works offline.** Firestore with a persistent IndexedDB cache. Edits queue offline and sync when you're back.
-- **Library views.** Grid or list, sorting, favourites, filters by language and tag, and grouping by group or language.
+- **Library views.** Grid or list, sorting, favorites, filters by language and tag, and grouping by collection or language.
 - **Smarter search.** Field operators (`lang:ts`, `tag:api`, `group:Frontend`, `is:starred`, `is:shared`, `has:notes`, `has:images`, `before:2026-01`, `after:2026-01-15`), typo-tolerant fuzzy matching, title-first ranking, quoted `"exact phrases"`, tappable filter chips and a recent-searches menu.
 - **Command palette.** `⌘K` jumps to snippets, pages and actions.
 - **Groups.** Topic folders with a colour and an emoji. Create a group from existing snippets, add more later, or drag a card onto a group in the sidebar.
@@ -50,7 +50,7 @@ It runs as a **website**, an installable **PWA**, and a native **Android app** b
 
 - **Editor.** CodeMirror 6 with 15+ languages, language auto-detect and `{{variable}}` templates that prompt for values before copying.
 - **Private notes.** A rich-text note per snippet (Tiptap): headings, checklists, quotes, links, dividers, inline formatting and syntax-highlighted code blocks. Notes can show the snippet's images inline.
-- **Pages.** Pick **Page** as the language to write prose instead of code. Pages behave like any other snippet: search, tags, groups, favourites, images, version history and share links all work.
+- **Pages.** Pick **Page** as the language to write prose instead of code. Pages behave like any other snippet: search, tags, groups, favorites, images, version history and share links all work.
 - **Copy formats and code image.** A split copy button for raw code, Markdown, HTML, or title plus code, and export any block as a themed PNG.
 - **Run code in the browser.** JavaScript, TypeScript and Python (Pyodide) run in a sandboxed iframe and Web Worker with a timeout.
 - **Version history** with line diffs, **image attachments** (up to five per snippet), JSON import and export, and Markdown export.
@@ -61,20 +61,20 @@ It runs as a **website**, an installable **PWA**, and a native **Android app** b
 
 - **Encrypted vault.** Client-side AES-256-GCM, with a passphrase and an optional recovery key. Holds encrypted images and audio (voice messages, music). See [Vault, app lock and sharing](#vault-app-lock-and-sharing).
 - **App lock.** A passcode screen for the device, with auto-lock.
-- **Read-only share links.** Publish a snippet or a whole group to an unguessable link that anyone can open without an account, with an optional expiry and a view counter.
+- **Read-only share links.** Publish a snippet or a whole collection to an unguessable link that anyone can open without an account, with an optional expiry and a view counter.
 - **Shared snippets page.** `/shared` lists everything you've published, with copy, open and revoke.
 
 ### Accounts and admin
 
-- **Auth.** Email and password, **Sign in with Google** (a native account picker in the Android app), password reset, email verification, change password and delete account.
-- **Account menu.** Your name, email and sign-in method, with links to Settings, Admin, the theme toggle and Sign out.
+- **Auth.** Email and password, **Sign in with Google**, password reset, email verification, change password and delete account.
+- **Settings page.** Profile, appearance and editor preferences, app lock, your data, shortcuts, account and danger zone.
 - **Admin.** A passcode-protected dashboard for the site owner. See [Admin](#admin).
 
 ### Look and feel
 
-- **Monochrome design.** Light, dark and system themes. Colour appears only in code and in danger states. See [Design system](#design-system).
-- **Responsive.** Down to pocket-phone widths, with a bottom bar on phones (Library, Favourites, **+**, Groups, **More**). The bar carries the only "New" button on a phone.
-- **Installable.** A PWA with offline support and a share target, plus a native Android app.
+- **Kept design.** Warm surfaces with one orange accent, Geist type, light, dark and system themes. See [Design system](#design-system).
+- **Responsive.** Down to pocket-phone widths, with a bottom bar below 900px (Library, Favorites, **+ New**, Collections, **More**). The bar carries the only "New" button on a phone.
+- **Installable.** A PWA with offline support, app shortcuts and a share target.
 
 ### Keyboard shortcuts
 
@@ -84,7 +84,7 @@ It runs as a **website**, an installable **PWA**, and a native **Android app** b
 | `/` | Focus search |
 | `N` | New snippet |
 | `D` | Toggle dark and light |
-| `C` / `E` / `F` / `R` | Copy, edit, favourite, run (on a snippet) |
+| `C` / `E` / `F` / `R` | Copy, edit, favorite, run (on a snippet) |
 | `⌘ ↵` / `⌘ ⇧ ↵` | Save / run (in the editor) |
 | `Esc` | Go back |
 
@@ -93,11 +93,10 @@ It runs as a **website**, an installable **PWA**, and a native **Android app** b
 | Area | Choice |
 | --- | --- |
 | UI | React 19, React Router 7, TypeScript |
-| Styling | Tailwind CSS 4 with design tokens in `src/index.css`, Inter and JetBrains Mono |
+| Styling | Tailwind CSS 4 with design tokens in `src/index.css`, Geist and Geist Mono |
 | Build | Vite, with `vite-plugin-pwa` for the service worker and manifest |
 | Backend | Firebase Authentication and Cloud Firestore, no custom server |
 | Editor and notes | CodeMirror 6, Tiptap 3 with `lowlight` |
-| Android | Capacitor 8 with the Capacitor Firebase authentication plugin |
 | Tests | Vitest and jsdom |
 
 ## Quick start
@@ -121,10 +120,7 @@ To look around without a Firebase account, open `http://localhost:5173/?demo=1`.
 | `npm test` | Run the unit tests once |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run deploy` | Build, then `firebase deploy` (hosting and rules) |
-| `npm run android:sync` | Build the web app and copy it into the Android project |
-| `npm run android:apk` | Sync, then build the signed release APK |
 
-> `npm install` needs `legacy-peer-deps`, which the repo already sets in `.npmrc`. The Capacitor Firebase plugin declares an older optional `firebase` peer than the version this app uses, and without the setting npm stops with `ERESOLVE`. This also applies to Vercel and CI.
 
 ## Configuration
 
@@ -153,92 +149,25 @@ One-time, in the Firebase console for the project (the web config is already in 
 
 The Firebase web config in the repo is a public project identifier, not a secret. Access is enforced by Auth and the rules.
 
-## Android app
+## Install as an app (PWA)
 
-The Android app is the web app wrapped by [Capacitor](https://capacitorjs.com). The web build is **bundled inside the APK**, so it does not load the live site. An app update means building and installing a new APK. Your data lives in your account, so installing over the old app keeps everything.
+Kept is a Progressive Web App (`vite-plugin-pwa`). The manifest and icons are in `vite.config.ts` and `public/`.
 
-| | |
-| --- | --- |
-| Package | `com.snippetvault.app` |
-| Minimum Android | 8.0 (API 26) |
-| Config | `capacitor.config.ts`, and the Android project in `android/` |
+- **Android (Chrome):** open the site, then **Install app** from the menu, or use **Install** in Settings, Your data.
+- **iPhone and iPad (Safari):** Share, then **Add to Home Screen**.
+- **Desktop (Chrome, Edge):** the install icon in the address bar.
 
-### Prerequisites
-
-- **JDK 21.** Capacitor 8 needs it. JDK 17 fails with `invalid source release: 21`.
-- The **Android SDK** (`ANDROID_HOME`), installed with Android Studio or the command-line tools.
-
-### Signing
-
-The release APK is signed with your own keystore. Keep the keystore and its passwords **out of git**. They are ignored already.
-
-1. Put the keystore at the repo root as `android.keystore`. To create one:
-
-   ```bash
-   keytool -genkeypair -v -keystore android.keystore -alias android \
-     -keyalg RSA -keysize 2048 -validity 10000
-   ```
-
-2. Copy `android/keystore.properties.example` to `android/keystore.properties` and fill it in:
-
-   ```properties
-   storeFile=../android.keystore
-   storePassword=...
-   keyAlias=android
-   keyPassword=...
-   ```
-
-> Keep a backup of the keystore. Every future update has to be signed with the same key.
-
-### Google sign-in on Android
-
-The Android WebView can't open the Google popup, so the app uses a native account picker (`@capacitor-firebase/authentication`) and hands the Google ID token to the Firebase JS SDK, which signs you in as the same user (`src/hooks/auth.tsx`). It needs one-time setup:
-
-1. In the Firebase console, add an **Android app** with package `com.snippetvault.app`, and download its `google-services.json` into `android/app/`.
-2. Register your keystore's **SHA-1** fingerprint on that Android app:
-
-   ```bash
-   keytool -list -v -keystore android.keystore -alias android | grep SHA1
-   npx firebase-tools apps:android:sha:create <APP_ID> <SHA1> --project snippetvault-ed43b
-   ```
-
-`rgcfaIncludeGoogle=true` in `android/gradle.properties` turns on the plugin's Google support. The Firebase CLI also lists your apps with `apps:list ANDROID`.
-
-### Build and publish the APK
-
-```bash
-export JAVA_HOME=/path/to/jdk-21
-npm run android:apk
-# result: android/app/build/outputs/apk/release/app-release.apk
-```
-
-To offer it on the website:
-
-1. Copy the file to `public/snippetvault.apk`.
-2. Set `ANDROID_APK_PUBLISHED = true` in `src/lib/native.ts`. While it is `false` the download button is hidden, because the site's catch-all rewrite would otherwise answer the missing file with `index.html`.
-3. Deploy. On the sign-in page, **Android browsers** now see a **Download the Android app** button.
-
-To install on a connected device or emulator:
-
-```bash
-adb install -r public/snippetvault.apk
-```
-
-### How the app differs from the website
-
-- **Insets.** Android draws apps edge to edge. Capacitor reports the status-bar and gesture-bar sizes as CSS variables, and `src/index.css` pads the page and paints a status-bar strip with `--inset-top` and `--inset-bottom`.
-- **Status bar.** `src/lib/native.ts` keeps the system bar colour and icon style in step with the theme.
-- **App icon and splash.** Generated from `assets/` with `npx @capacitor/assets generate --android --assetPath assets`.
+The installed app opens full screen, works offline from the service worker and Firestore's cache, and has shortcuts for New snippet and Favorites. Safe-area insets (`--inset-top`, `--inset-bottom` in `src/index.css`) keep the bottom bar clear of the home indicator.
 
 ## Trash
 
-Deleting a snippet moves it to the **Trash**, which is in the web sidebar and in the **More** menu on phones.
+Deleting a snippet moves it to the **Trash**, which is in the sidebar and in the **More** sheet on phones.
 
 - A deleted snippet is kept for **30 days**, with its images and version history, so **Restore** brings back everything.
 - Restore one, restore all, **delete forever**, or **Empty Trash** (each destructive action asks first).
 - Anything older than 30 days is removed automatically, **with its images, history and share link**. This runs in the app when it loads and then hourly, so it needs no server job. It happens the next time the app is opened after the deadline.
 - Trashing a **shared** snippet turns its public link off immediately.
-- Deleting a group together with its snippets moves those snippets to the Trash.
+- Deleting a collection together with its snippets moves those snippets to the Trash.
 - Moving a snippet **into the Vault** skips the Trash on purpose and deletes the plaintext copy permanently. A copy waiting in the Trash would defeat the Vault.
 
 Technically it is a soft delete: a `deleted_at` timestamp on the snippet document. The retention rules live in `src/lib/trash.ts` and the actions in `src/hooks/snippets.tsx`.
@@ -283,11 +212,11 @@ Publishing writes a **separate public copy** to `shares/{token}`. The token is u
 
 ## Design system
 
-The interface is deliberately **monochrome**. The accent is the ink colour itself (near-white on dark, near-black on light), so primary actions and focus rings stay quiet. Colour appears only in syntax highlighting and for danger.
+Kept uses warm neutral surfaces and a single orange accent for primary actions, focus and selection, with green, amber, blue and red reserved for status. The handoff files in `design/` are the source of truth.
 
-- **Tokens** live in `src/index.css` (`--bg`, `--surface`, `--line`, `--text`, `--muted`, `--accent`, `--t-*` for syntax).
-- **Shared classes:** `.btn`, `.btn-primary`, `.btn-ghost`, `.btn-danger`, `.chip` and `.field` (every text input).
-- **Type:** Inter for the interface and JetBrains Mono for code.
+- **Tokens** live in `src/index.css` (`--bg`, `--surface`, `--line`, `--text`, `--accent`, `--ok`, `--warn`, `--info`, `--danger`, `--t-*` for syntax).
+- **Shared classes:** `.btn` and its variants, `.field`, `.chip`, `.card`, `.panel`, `.dialog`, `.menu`, `.kbd`, plus the `.anim-*` motion helpers.
+- **Type:** Geist for the interface and Geist Mono for code.
 - Check light, dark and a 375px phone width before calling a screen done.
 
 The full rules are in [`DESIGN.md`](DESIGN.md), and the product context is in [`PRODUCT.md`](PRODUCT.md).
@@ -297,13 +226,12 @@ The full rules are in [`DESIGN.md`](DESIGN.md), and the product context is in [`
 ```text
 src/
   pages/        Login, Library, Detail, Editor, Groups, Shared, SharedSnippets, Trash,
-                Vault, Insights, Admin, Legal, Offline, NotFound
-  components/   Shell, CommandPalette, SettingsDialog, RichNote, CodeEditor, Modal, ...
-  hooks/        auth, snippets, vault, applock, ui (theme, toasts, install), images
-  lib/          search, share, crypto, vault, trash, native, runner + sandbox, utils, ...
-android/        Capacitor Android project (signing config reads keystore.properties)
-assets/         Source images for the app icon and splash
-public/         Icons, favicon, snippetvault.apk
+                Vault, Insights, Settings, Admin, Legal, Offline, NotFound
+  components/   Shell, CommandPalette, RichNote, CodeEditor, Modal, ...
+  hooks/        auth, snippets, vault, applock, prefs, ui (theme, toasts, install), images
+  lib/          search, share, crypto, vault, trash, runner + sandbox, utils, ...
+public/         PWA icons and favicon
+design/         Kept design handoff (app and design system)
 docs/           security.md, vault-and-app-lock-plan.md, screenshots/
 scripts/        capture-screenshots.py
 firestore.rules Per-user isolation, size and shape validation, share expiry
@@ -313,10 +241,9 @@ firestore.rules Per-user isolation, size and shape validation, share expiry
 
 | Area | Notes |
 | --- | --- |
-| `src/hooks/auth.tsx` | Auth context: email and password, Google (popup on web, native picker on Android), reauth and password change, verification state. Writes a row to the `users` directory on sign-in |
+| `src/hooks/auth.tsx` | Auth context: email and password, Google (popup), reauth and password change, verification state. Writes a row to the `users` directory on sign-in |
 | `src/hooks/snippets.tsx` | Single source of truth: Firestore snapshot listeners, optimistic local updates, batched writes, groups, versions, Trash (soft delete, restore, purge, auto-purge) |
 | `src/lib/trash.ts` | The 30-day retention rule: `isExpired` and `daysLeft` |
-| `src/lib/native.ts` | Capacitor helpers: native app detection, the APK URL and publish flag, status-bar sync |
 | `src/lib/search.ts` | Query parser (field operators), fuzzy matcher and recent searches, shared by the library and the palette |
 | `src/lib/similar.ts` | Duplicate detection: normalised fingerprints plus a word-overlap (Sørensen–Dice) score |
 | `src/lib/share.ts` | Share links: create, read, revoke, expiry and view counter. Expiry is stored as an ISO string for the UI and a Firestore timestamp (`expires_at_ts`) so the rules can refuse an expired link |
@@ -359,13 +286,12 @@ npm run deploy     # build, then firebase deploy (hosting and rules)
 The static host can be **Firebase Hosting** or **Vercel**, and both are configured:
 
 - **SPA fallback and security headers** live in `firebase.json` *and* `vercel.json`. Vercel needs its own copy, and deep links like `/share/<token>` return 404 without the rewrite. Keep the two in sync.
-- On **Vercel**, import the repo, then set `ADMIN_PASSCODE`, `VITE_ADMIN_EMAIL` and the optional `IMB_API` in Project Settings. The repo's `.npmrc` makes `npm install` succeed.
+- On **Vercel**, import the repo, then set `ADMIN_PASSCODE`, `VITE_ADMIN_EMAIL` and the optional `IMB_API` in Project Settings.
 - **Firestore rules never deploy with Vercel.** After touching `firestore.rules`, run the `firebase-tools deploy --only firestore:rules` command from [Firebase setup](#firebase-setup).
-- The Android APK is a static file in `public/`, so deploying the site publishes it.
 
 ## Screenshots
 
-| Sign in | Group with existing snippets |
+| Sign in | Collection with existing snippets |
 | --- | --- |
 | ![Sign in](docs/screenshots/login.png) | ![New group](docs/screenshots/new-group.png) |
 
@@ -384,14 +310,8 @@ BASE_URL=http://localhost:5173 python3 scripts/capture-screenshots.py
 | Problem | Fix |
 | --- | --- |
 | `vite: command not found` | Dependencies are missing. Run `npm ci`. |
-| `ERESOLVE` on install (locally or on Vercel) | `.npmrc` must contain `legacy-peer-deps=true`. It is committed, so make sure the file is in the repo you're building. |
-| `invalid source release: 21` building the APK | Use JDK 21. Set `JAVA_HOME` to it before `npm run android:apk`. |
+| The installed app shows an old version | Close and reopen it. The service worker updates in the background and applies on the next launch. |
 | Forgot the Vault passphrase | Use your recovery key on the locked Vault screen to set a new passphrase. Without a recovery key, use **Reset the vault** to start over (this deletes the vault's contents). |
-| `keystore password was incorrect` | The password in `android/keystore.properties` doesn't match `android.keystore`. |
-| The download button saves an HTML file | `public/snippetvault.apk` is missing, and the site's rewrite served `index.html`. Publish the APK first. |
-| Google sign-in does nothing in the Android app | The Android app needs `google-services.json` in `android/app/` and your keystore's SHA-1 registered in Firebase. |
-| The app doesn't show a new feature | The APK bundles the web build. Build a new APK and install it over the old one. |
-| The status bar covers the page on Android | Rebuild the APK from the latest code. The inset handling is in `src/index.css`. |
 
 ## More documentation
 

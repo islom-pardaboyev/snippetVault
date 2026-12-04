@@ -5,8 +5,8 @@ import { useToast } from "../hooks/ui";
 import { useNewGroup } from "../components/NewGroupDialog";
 import { ShareDialog } from "../components/ShareDialog";
 import { Icon } from "../components/Icon";
-import { LangIcon } from "../components/LangIcon";
-import { timeAgo } from "../lib/utils";
+import { EmptyState } from "./Library";
+import { langColor } from "../lib/utils";
 
 export function Groups() {
   const { groups, groupMeta, snippets, deleteGroups, updateGroup } = useSnippets();
@@ -53,84 +53,81 @@ export function Groups() {
     deleteGroups(names, withSnippets);
     setConfirm(false);
     exit();
-    toast(`${names.length} group${names.length > 1 ? "s" : ""} deleted${withSnippets ? " with their snippets" : ""}`);
+    toast(`${names.length} collection${names.length > 1 ? "s" : ""} deleted`, { desc: withSnippets ? "Their snippets are in the Trash for 30 days." : undefined });
   };
 
   return (
-    <div className="anim-rise mx-auto max-w-[1240px]">
+    <div className="anim-rise mx-auto max-w-[1200px]">
       {newGroupDialog}
-      <div className="mb-6 flex flex-wrap items-end gap-3.5">
-        <div>
-          <h1 className="text-[clamp(26px,3.2vw,36px)] font-bold leading-[1.1] tracking-[-0.04em]">Groups</h1>
-          <p className="mt-1 text-sm text-muted">
-            {rows.length} group{rows.length === 1 ? "" : "s"} · {snippets.length - ungrouped} snippet{snippets.length - ungrouped === 1 ? "" : "s"} grouped
-            {ungrouped > 0 && <> · <Link to="/" className="underline underline-offset-4 hover:text-ink">{ungrouped} ungrouped</Link></>}
-          </p>
+      <div className="mb-5 flex flex-wrap items-end gap-3.5">
+        <div className="min-w-[200px] flex-1">
+          <h1 className="text-[30px] font-bold leading-[1.1] tracking-[-0.04em]">Collections</h1>
+          <p className="mt-1 text-[13.5px] text-muted">Group snippets by project or topic. A snippet lives in one collection.
+            {ungrouped > 0 && <> · <Link to="/" className="underline underline-offset-4 hover:text-ink">{ungrouped} not in one</Link></>}</p>
         </div>
-        <div className="flex w-full flex-wrap items-center gap-2 md:ml-auto md:w-auto">
+        <div className="flex flex-wrap items-center gap-2">
           {rows.length > 0 && (
             selecting ? (
               <>
-                <button className="btn flex-1 md:flex-none" onClick={() => setPicked(allPicked ? new Set() : new Set(rows.map((r) => r.name)))}>
-                  <Icon name="check" size={16} /> {allPicked ? "Clear all" : "Select all"}
+                <button className="btn h-9" onClick={() => setPicked(allPicked ? new Set() : new Set(rows.map((r) => r.name)))}>
+                  <Icon name="check" size={15} /> {allPicked ? "Clear all" : "Select all"}
                 </button>
-                <button className="btn flex-1 md:flex-none" onClick={exit}>Cancel</button>
+                <button className="btn h-9" onClick={exit}>Cancel</button>
               </>
             ) : (
-              <button className="btn flex-1 md:flex-none" onClick={() => setSelecting(true)}><Icon name="list" size={16} /> Select</button>
+              <button className="btn h-9" onClick={() => setSelecting(true)}><Icon name="checkSquare" size={15} /> Select</button>
             )
           )}
-          {!selecting && <button className="btn btn-primary flex-1 md:flex-none" onClick={create}><Icon name="plus" size={16} /> New group</button>}
+          {!selecting && <button className="btn btn-primary h-9" onClick={create}><Icon name="folderPlus" size={16} /> New collection</button>}
         </div>
       </div>
 
       {rows.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-line-strong bg-surface px-5 py-[70px] text-center">
-          <div className="mx-auto mb-[18px] grid size-[54px] place-items-center rounded-2xl bg-accent/15 text-accent"><Icon name="folder" size={26} /></div>
-          <h2 className="mb-1.5 text-[22px] font-bold tracking-tight">No groups yet</h2>
-          <p className="mx-auto mb-[22px] max-w-[42ch] text-muted">Create a group for a topic and keep its Python, JavaScript, HTML, CSS and terminal snippets together.</p>
-          <button className="btn btn-primary btn-lg" onClick={create}><Icon name="plus" /> New group</button>
-        </div>
+        <EmptyState icon="folder" title="No collections yet" text="Create one for each project, like “Work API” or “Dotfiles”, to keep things easy to find.">
+          <button className="btn btn-primary h-10" onClick={create}><Icon name="folderPlus" size={16} />Create a collection</button>
+        </EmptyState>
       ) : (
-        <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]">
+        <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(240px,1fr))]">
           {rows.map((r, i) => {
             const m = groupMeta[r.name] ?? {};
+            const c = m.color || "var(--accent)";
             const on = picked.has(r.name);
             const body = (
               <>
                 <div className="flex items-start gap-3">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl text-[22px]"
-                    style={{ background: `${m.color ?? "var(--accent)"}26`, color: m.color ?? "var(--accent)" }}>
-                    {m.emoji || <Icon name="folder" size={22} />}
+                  <span className="grid size-10 shrink-0 place-items-center rounded-[11px] text-[19px]"
+                    style={{ background: `color-mix(in oklch, ${c} 16%, transparent)`, color: c }}>
+                    {m.emoji || <Icon name="folder" size={19} />}
                   </span>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-[16.5px] font-bold tracking-tight">{r.name}</h3>
-                    <p className="text-[13px] text-muted">{r.count} snippet{r.count === 1 ? "" : "s"}{r.last && ` · ${timeAgo(r.last)}`}</p>
-                  </div>
-                  {selecting ? (
-                    <span className={`grid size-6 shrink-0 place-items-center rounded-md border-2 ${on ? "border-accent bg-accent text-accent-ink" : "border-line-strong"}`}>
-                      {on && <Icon name="check" size={15} />}
-                    </span>
-                  ) : (
-                    <button type="button" aria-label={`Share ${r.name}`} title="Share group as a read-only link"
-                      onClick={(e) => { e.preventDefault(); e.stopPropagation(); setShareGroup(r.name); }}
-                      className="grid size-8 shrink-0 place-items-center rounded-lg border border-line bg-surface text-muted transition hover:border-line-strong hover:text-ink">
-                      <Icon name="link" size={15} />
-                    </button>
-                  )}
+                  <span className="ml-auto">
+                    {selecting ? (
+                      <span className={`grid size-6 place-items-center rounded-md border-2 ${on ? "border-accent bg-accent text-accent-ink" : "border-line-strong"}`}>
+                        {on && <Icon name="check" size={15} />}
+                      </span>
+                    ) : (
+                      <button type="button" aria-label={`Share ${r.name}`} title="Share as a read-only link"
+                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); setShareGroup(r.name); }}
+                        className={`grid size-8 place-items-center rounded-lg text-faint transition hover:bg-surface-2 hover:text-ink ${m.share_token ? "!text-info" : ""}`}>
+                        <Icon name="link" size={15} />
+                      </button>
+                    )}
+                  </span>
                 </div>
-                <div className="mt-4 flex min-h-[22px] items-center gap-1.5">
-                  {r.langs.slice(0, 6).map((l) => <LangIcon key={l} lang={l} size={20} />)}
-                  {r.langs.length > 6 && <span className="text-xs text-faint">+{r.langs.length - 6}</span>}
-                  {r.count === 0 && <span className="text-[13px] text-faint">Empty — add the first snippet</span>}
+                <div>
+                  <div className="truncate text-[16px] font-[650] tracking-[-0.02em]">{r.name}</div>
+                  <div className="text-[13px] text-muted">{r.count === 0 ? "Empty" : `${r.count} snippet${r.count === 1 ? "" : "s"}`}</div>
+                </div>
+                <div className="flex min-h-2 items-center gap-1">
+                  {r.langs.slice(0, 8).map((l) => <span key={l} title={l} className="size-2 rounded-full" style={{ background: langColor(l) }} />)}
+                  <span className="ml-auto flex items-center gap-1 text-[12.5px] text-faint">Open<Icon name="arrowRight" size={13} /></span>
                 </div>
               </>
             );
-            const cls = `anim-rise block rounded-card border bg-surface p-4 text-left transition duration-200 ${on ? "border-accent bg-accent/[0.06]" : "border-line hover:-translate-y-0.5 hover:border-line-strong"}`;
+            const cls = `flex flex-col gap-3.5 rounded-card border bg-surface p-[18px] text-left [animation:rise_.45s_both] transition-[transform,border-color,box-shadow] duration-200 ${on ? "border-accent ring-2 ring-accent-soft" : "border-line hover:-translate-y-[3px] hover:border-line-strong hover:shadow-float"}`;
             return selecting ? (
-              <button key={r.name} type="button" aria-pressed={on} onClick={() => toggle(r.name)} className={cls} style={{ animationDelay: `${Math.min(i, 12) * 28}ms` }}>{body}</button>
+              <button key={r.name} type="button" aria-pressed={on} onClick={() => toggle(r.name)} className={cls} style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>{body}</button>
             ) : (
-              <Link key={r.name} to={`/group/${encodeURIComponent(r.name)}`} className={cls} style={{ animationDelay: `${Math.min(i, 12) * 28}ms` }}>{body}</Link>
+              <Link key={r.name} to={`/group/${encodeURIComponent(r.name)}`} className={cls} style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>{body}</Link>
             );
           })}
         </div>
@@ -138,27 +135,27 @@ export function Groups() {
 
       {/* bulk action bar */}
       {selecting && (
-        <div className="anim-rise fixed inset-x-3 bottom-[88px] z-40 mx-auto flex max-w-[560px] items-center gap-3 rounded-2xl border border-line-strong bg-surface p-3 pl-4 shadow-[0_24px_60px_-12px_rgba(0,0,0,.7)] md:bottom-6">
-          <span className="flex-1 text-sm font-semibold">{pickedCount ? `${pickedCount} selected` : "Select groups to delete"}</span>
-          <button className="btn !border-danger !bg-danger !text-[#1a0b0b] font-bold" disabled={!pickedCount} onClick={() => setConfirm(true)}>
+        <div className="anim-rise fixed inset-x-3 bottom-[calc(88px+var(--inset-bottom))] z-40 mx-auto flex max-w-[560px] items-center gap-3 rounded-2xl border border-line-strong bg-surface p-3 pl-4 shadow-float desk:bottom-6">
+          <span className="flex-1 text-sm font-semibold">{pickedCount ? `${pickedCount} selected` : "Select collections to delete"}</span>
+          <button className="btn btn-danger-solid" disabled={!pickedCount} onClick={() => setConfirm(true)}>
             <Icon name="trash" size={16} /> Delete
           </button>
         </div>
       )}
 
       <dialog ref={dlg} onClose={() => setConfirm(false)} onClick={(e) => { if (e.target === dlg.current) setConfirm(false); }}
-        className="m-auto w-[min(460px,calc(100vw-28px))] overflow-hidden rounded-[22px] border border-line-strong bg-surface p-0 text-ink shadow-[0_40px_100px_-20px_rgba(0,0,0,.7)]">
+        className="m-auto w-[min(460px,calc(100vw-28px))] dialog">
         <div className="p-6">
-          <div className="mb-4 grid size-12 place-items-center rounded-2xl bg-danger/15 text-danger"><Icon name="trash" size={22} /></div>
-          <h2 className="text-xl font-bold tracking-tight">Delete {pickedCount} group{pickedCount === 1 ? "" : "s"}?</h2>
+          <div className="mb-4 grid size-11 place-items-center rounded-[12px] bg-danger-soft text-danger-text"><Icon name="trash" size={22} /></div>
+          <h2 className="text-[18px] font-[650] tracking-[-0.02em]">Delete {pickedCount} collection{pickedCount === 1 ? "" : "s"}?</h2>
           <p className="mt-1.5 text-sm text-muted">
             {pickedSnippets > 0
-              ? `They contain ${pickedSnippets} snippet${pickedSnippets === 1 ? "" : "s"}. By default the snippets are kept and just become ungrouped.`
-              : "These groups are empty."}
+              ? `They contain ${pickedSnippets} snippet${pickedSnippets === 1 ? "" : "s"}. By default the snippets are kept and just leave the collection.`
+              : "These collections are empty."}
           </p>
           {pickedSnippets > 0 && (
-            <label className={`mt-4 flex cursor-pointer items-start gap-3 rounded-xl border p-3 ${withSnippets ? "border-danger bg-danger/10" : "border-line"}`}>
-              <input type="checkbox" className="mt-1 size-4 accent-[#ff6b6b]" checked={withSnippets} onChange={(e) => setWithSnippets(e.target.checked)} />
+            <label className={`mt-4 flex cursor-pointer items-start gap-3 rounded-xl border p-3 ${withSnippets ? "border-danger bg-danger-soft" : "border-line"}`}>
+              <input type="checkbox" className="mt-1 size-4 accent-[var(--danger)]" checked={withSnippets} onChange={(e) => setWithSnippets(e.target.checked)} />
               <span>
                 <b className="block text-sm">Also move the {pickedSnippets} snippet{pickedSnippets === 1 ? "" : "s"} inside to the Trash</b>
                 <span className="text-[13px] text-muted">You can restore them from the Trash for 30 days.</span>
@@ -167,8 +164,8 @@ export function Groups() {
           )}
           <div className="mt-6 flex justify-end gap-2.5">
             <button className="btn" onClick={() => setConfirm(false)}>Cancel</button>
-            <button className="btn !border-danger !bg-danger !text-[#1a0b0b] font-bold" onClick={doDelete}>
-              {withSnippets ? "Delete groups & snippets" : "Delete groups"}
+            <button className="btn btn-danger-solid" onClick={doDelete}>
+              {withSnippets ? "Delete collections & snippets" : "Delete collections"}
             </button>
           </div>
         </div>

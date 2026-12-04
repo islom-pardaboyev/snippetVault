@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
-import { Select } from "./Select";
 import { DEMO, useAuth } from "../hooks/auth";
 import { useToast } from "../hooks/ui";
 import { copyText } from "../lib/utils";
@@ -19,6 +18,10 @@ interface Props {
   /** Called with the token after create, or "" after revoke. */
   onToken(token: string): void;
 }
+
+const TTL_CHIPS: { v: string; label: string }[] = [
+  { v: "1h", label: "1 hour" }, { v: "1d", label: "1 day" }, { v: "7d", label: "7 days" }, { v: "30d", label: "30 days" }, { v: "never", label: "Never" },
+];
 
 const HOURS: Record<string, number | null> = Object.fromEntries(EXPIRY_OPTIONS.map((o) => [o.value, o.hours]));
 
@@ -52,6 +55,7 @@ export function ShareDialog({ open, onClose, kind, title, group, snippets, token
   const [ttl, setTtl] = useState("never");
   const [views, setViews] = useState<number | null>(null);
   const [expires, setExpires] = useState<string | null>(null);
+  const [revoked, setRevoked] = useState(false);
 
   useEffect(() => {
     const d = ref.current;
@@ -84,6 +88,7 @@ export function ShareDialog({ open, onClose, kind, title, group, snippets, token
     if (started.current) return;
     started.current = true;
     setCopied(false);
+    setRevoked(false);
     setError("");
     setViews(null);
     setExpires(null);
@@ -112,7 +117,7 @@ export function ShareDialog({ open, onClose, kind, title, group, snippets, token
     if (!link) return;
     if (await copyText(shareUrl(link))) {
       setCopied(true);
-      toast("Link copied");
+      toast("Link copied", { desc: "Anyone with it can read this snippet." });
       setTimeout(() => setCopied(false), 1600);
     }
   };
@@ -124,7 +129,8 @@ export function ShareDialog({ open, onClose, kind, title, group, snippets, token
     setLink("");
     onToken("");
     setBusy(false);
-    toast("Share link revoked");
+    setRevoked(true);
+    toast("Link revoked", { desc: "Anyone who opens it now sees a “link not found” page." });
   };
 
   const refresh = () => run(link).catch((e) => { setError((e as Error).message || "Could not refresh the link."); setBusy(false); });
@@ -139,70 +145,83 @@ export function ShareDialog({ open, onClose, kind, title, group, snippets, token
 
   return (
     <dialog ref={ref} onClose={onClose} onClick={(e) => { if (e.target === ref.current) onClose(); }}
-      className="m-auto w-[min(560px,calc(100vw-28px))] overflow-hidden rounded-[22px] border border-line-strong bg-surface p-0 text-ink shadow-[0_40px_100px_-20px_rgba(0,0,0,.7)]">
+      className="dialog w-[min(520px,calc(100vw-28px))]">
       {open && (
-        <div className="max-h-[calc(100dvh-1.5rem)] overflow-y-auto p-5 sm:p-6">
-          <div className="mb-4 grid size-12 place-items-center rounded-2xl bg-accent/15 text-accent"><Icon name="link" size={22} /></div>
-          <h2 className="text-xl font-bold tracking-tight">Share {kind === "group" ? "group" : "snippet"}</h2>
-          <p className="mt-1.5 text-sm text-muted">
-            Anyone with the link can read <b className="font-semibold text-ink">{title || "this"}</b> — code{kind === "group" ? ", images and notes for every snippet in the group" : ", images and its notes"}.
-            They can’t edit or see the rest of your vault. Revoke any time.
-          </p>
+        <div className="flex max-h-[calc(100dvh-1.5rem)] flex-col gap-4 overflow-y-auto p-6">
+          <span className="grid size-11 place-items-center rounded-[12px] bg-accent-soft text-accent"><Icon name="link" size={20} /></span>
+          <div>
+            <h2 className="mb-1.5 text-[18px] font-[650] tracking-[-0.02em]">Share {kind === "group" ? "collection" : "snippet"}</h2>
+            <p className="text-muted [text-wrap:pretty]">
+              Anyone with the link can read <strong className="font-semibold text-ink">{title || "this"}</strong> — {kind === "group" ? "the code, images and notes of every snippet in it" : "its code, images and notes"}.
+              They can't edit it or see the rest of your library. Revoke any time.
+            </p>
+          </div>
 
           {DEMO ? (
-            <div className="mt-5 rounded-xl border border-line bg-surface-2 p-4 text-[13.5px] text-muted">
-              Sharing writes a public copy to Firestore, so it needs a real signed-in account. Demo mode is offline-only.
+            <div className="flex items-center gap-2.5 rounded-[10px] border border-line bg-info-soft p-3 text-[13px]">
+              <Icon name="info" size={16} className="shrink-0 text-info" />
+              Sharing writes a public copy to the cloud, so it needs a real signed-in account. Demo mode is offline-only.
             </div>
           ) : (
             <>
-              <label className="mt-5 block">
-                <span className="mb-1.5 block text-[12.5px] font-semibold text-muted">Read-only link</span>
-                {busy && !url ? (
-                  <div className="flex items-center gap-2.5 rounded-[10px] border border-line bg-surface-2 px-3 py-3 text-sm text-muted">
-                    <span className="size-4 animate-spin rounded-full border-2 border-line-strong border-t-accent" /> Creating link…
+              {busy && !url && (
+                <div className="flex items-center gap-2.5 rounded-[10px] border border-line bg-surface-2 p-3 text-muted">
+                  <span className="anim-spin text-accent"><Icon name="refresh" size={16} /></span> Creating link…
+                </div>
+              )}
+              {url && (
+                <>
+                  <div className="anim-fade flex flex-col gap-1.5">
+                    <span className="text-[12.5px] font-semibold text-muted">Read-only link</span>
+                    <div className="flex gap-2">
+                      <input readOnly value={url} onFocus={(e) => e.currentTarget.select()} aria-label="Share link"
+                        className="h-[42px] min-w-0 flex-1 rounded-[10px] border border-line bg-surface-2 px-3 font-mono text-[13px] text-ink outline-none focus:border-accent focus:ring-[3px] focus:ring-accent-soft" />
+                      <button type="button" onClick={copy}
+                        className={`btn h-[42px] shrink-0 border-0 px-3.5 text-accent-ink transition-colors ${copied ? "bg-ok hover:bg-ok" : "bg-accent hover:bg-accent-hover"}`}>
+                        <Icon name={copied ? "check" : "copy"} size={15} /> {copied ? "Copied" : "Copy"}
+                      </button>
+                    </div>
                   </div>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <input readOnly value={url} onFocus={(e) => e.currentTarget.select()}
-                      className="min-w-0 flex-1 rounded-[10px] border border-line bg-surface-2 px-3 py-3 text-sm text-ink outline-none focus:border-accent focus:ring-[3px] focus:ring-accent/20" />
-                    <button type="button" className="btn btn-primary shrink-0" onClick={copy} disabled={!url}>
-                      <Icon name={copied ? "check" : "copy"} size={16} /> {copied ? "Copied" : "Copy"}
-                    </button>
+                  <div className="flex flex-col gap-2">
+                    <span className="text-[12.5px] font-semibold text-muted">Link expires after</span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {TTL_CHIPS.map((o) => (
+                        <button key={o.v} type="button" aria-pressed={ttl === o.v} disabled={busy} onClick={() => changeTtl(o.v)}
+                          className={`h-8 rounded-full border px-3 text-[13px] font-medium transition-all ${ttl === o.v ? "border-ink bg-ink text-bg" : "border-line-strong bg-surface text-muted hover:text-ink"}`}>
+                          {o.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                )}
-              </label>
-
-              {error && <p className="mt-2 text-[13px] text-danger">{error}</p>}
-
-              <label className="mt-4 block">
-                <span className="mb-1.5 block text-[12.5px] font-semibold text-muted">Link expires</span>
-                <Select ariaLabel="Link expiry" value={ttl} onChange={changeTtl}
-                  options={EXPIRY_OPTIONS.map((o) => ({ value: o.value, label: o.label }))} />
-              </label>
-
-              <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-line bg-surface-2 px-3.5 py-3 text-[12.5px] text-muted">
-                <span className="inline-flex items-center gap-1.5">
-                  <Icon name="eye" size={15} className="text-faint" />
-                  Read-only · no sign-in needed{kind === "group" && snippets.length > 0 ? ` · ${snippets.length} snippet${snippets.length > 1 ? "s" : ""}` : ""}
-                </span>
-                <span className="text-faint">·</span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Icon name="chart" size={14} className="text-faint" />
-                  {views === null ? "—" : `${views} view${views === 1 ? "" : "s"}`}
-                </span>
-                <span className="text-faint">·</span>
-                <span>{expiryLabel(expires)}</span>
-              </div>
-
-              <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
-                <button type="button" className="btn btn-ghost !text-muted hover:!text-ink sm:mr-auto" onClick={refresh} disabled={busy || !link}>
-                  <Icon name="refresh" size={16} /> Refresh contents
-                </button>
-                {link && <button type="button" className="btn !border-danger !bg-danger !text-[#1a0b0b] font-bold" onClick={revoke} disabled={busy}><Icon name="trash" size={16} /> Revoke</button>}
-                <button type="button" className="btn" onClick={onClose}>Done</button>
-              </div>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[10px] border border-line bg-surface-2 px-3 py-2.5 text-[12.5px] text-muted">
+                    <span className="flex items-center gap-1.5"><Icon name="eye" size={14} className="text-faint" />Read-only · no sign-in needed{kind === "group" && snippets.length > 0 ? ` · ${snippets.length} snippet${snippets.length > 1 ? "s" : ""}` : ""}</span>
+                    <span className="flex items-center gap-1.5"><Icon name="chart" size={14} className="text-faint" />{views === null ? "0 views" : `${views} view${views === 1 ? "" : "s"}`}</span>
+                    <span className="flex items-center gap-1.5"><span className="size-[7px] rounded-full" style={{ background: expires ? "var(--warn)" : "var(--ok)" }} />{expires ? expiryLabel(expires) : "Never expires"}</span>
+                  </div>
+                </>
+              )}
+              {revoked && !url && (
+                <div className="flex flex-wrap items-center gap-2.5 rounded-[10px] border border-line bg-info-soft p-3 text-[13px]">
+                  <Icon name="info" size={16} className="text-info" />
+                  <span className="flex-1">This {kind === "group" ? "collection" : "snippet"} isn't shared. The old link no longer works.</span>
+                  <button type="button" className="btn btn-primary btn-sm" onClick={() => { setRevoked(false); run("", ttl).catch((e) => { setError((e as Error).message || "Could not create the link."); setBusy(false); }); }}>Create new link</button>
+                </div>
+              )}
+              {error && <p role="alert" className="flex items-center gap-1.5 text-[13px] text-danger-text"><Icon name="alert" size={14} />{error}</p>}
             </>
           )}
+
+          <div className="mt-1 flex flex-wrap justify-end gap-2">
+            {!DEMO && link && (
+              <button type="button" className="btn btn-ghost !text-muted hover:!text-ink" onClick={refresh} disabled={busy} title="Update the shared copy with your latest edits">
+                <Icon name="refresh" size={15} /> Refresh
+              </button>
+            )}
+            {!DEMO && link && (
+              <button type="button" className="btn btn-danger mr-auto order-first" onClick={revoke} disabled={busy}><Icon name="link" size={15} /> Revoke link</button>
+            )}
+            <button type="button" className="btn" onClick={onClose}>Done</button>
+          </div>
         </div>
       )}
     </dialog>

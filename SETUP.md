@@ -1,4 +1,4 @@
-# SnippetVault v2 — React + TypeScript + Tailwind + Firebase
+# Kept — React + TypeScript + Tailwind + Firebase
 
 Realtime, offline-first, installable (PWA) snippet vault.
 

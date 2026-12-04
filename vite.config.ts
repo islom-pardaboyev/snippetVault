@@ -38,11 +38,11 @@ export default defineConfig(({ mode }) => ({
       includeAssets: ["favicon.svg", "apple-touch-icon.png"],
       manifest: {
         id: "/",
-        name: "SnippetVault",
-        short_name: "Vault",
-        description: "Your private, realtime code snippet vault.",
-        theme_color: "#0c0c0d",
-        background_color: "#0c0c0d",
+        name: "Kept",
+        short_name: "Kept",
+        description: "The code you keep rewriting, found in a keystroke.",
+        theme_color: "#100e0b",
+        background_color: "#100e0b",
         display: "standalone",
         orientation: "any",
         start_url: "/",
@@ -57,7 +57,7 @@ export default defineConfig(({ mode }) => ({
         ],
         shortcuts: [
           { name: "New snippet", url: "/new", icons: [{ src: "icon-192.png", sizes: "192x192" }] },
-          { name: "Favourites", url: "/favorites", icons: [{ src: "icon-192.png", sizes: "192x192" }] },
+          { name: "Favorites", url: "/favorites", icons: [{ src: "icon-192.png", sizes: "192x192" }] },
         ],
       },
       workbox: {

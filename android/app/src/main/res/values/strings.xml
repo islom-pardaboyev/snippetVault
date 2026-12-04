@@ -1,7 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<resources>
-    <string name="app_name">SnippetVault</string>
-    <string name="title_activity_main">SnippetVault</string>
-    <string name="package_name">com.snippetvault.app</string>
-    <string name="custom_url_scheme">com.snippetvault.app</string>
-</resources>

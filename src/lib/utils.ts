@@ -14,11 +14,13 @@ export const LANGUAGES = [
   "JSON", "Go", "Rust", "Java", "C++", "PHP", "Markdown", "Page",
 ] as const;
 
+/* Language dots from the Kept design: one calm oklch hue per language, readable on both themes. */
 const LANG_COLOR: Record<string, string> = {
-  JavaScript: "#f7df1e", TypeScript: "#3b82f6", Python: "#5b9bd5", SQL: "#e38c00",
-  Shell: "#4eaa25", Terminal: "#3ddc84", CSS: "#4d8bff", HTML: "#e34c26", JSON: "#b8bec7", Go: "#00add8",
-  Rust: "#dea584", Java: "#f89820", "C++": "#f34b7d", PHP: "#8892bf", Markdown: "#8b949e",
-  Other: "#8c919b", Page: "#8c919b",
+  JavaScript: "oklch(0.8 0.15 110)", TypeScript: "oklch(0.68 0.13 245)", Python: "oklch(0.78 0.13 90)",
+  SQL: "oklch(0.68 0.14 300)", Shell: "oklch(0.7 0.14 150)", Terminal: "oklch(0.72 0.14 160)",
+  CSS: "oklch(0.7 0.13 200)", HTML: "oklch(0.7 0.15 35)", JSON: "oklch(0.72 0.03 80)", Go: "oklch(0.72 0.11 185)",
+  Rust: "oklch(0.7 0.1 55)", Java: "oklch(0.72 0.14 65)", "C++": "oklch(0.68 0.15 0)", PHP: "oklch(0.66 0.1 280)",
+  Markdown: "oklch(0.7 0.02 80)", Other: "oklch(0.66 0.02 80)", Page: "oklch(0.75 0.16 52)",
 };
 
 export const langColor = (l: string) => LANG_COLOR[l] ?? LANG_COLOR.Other;
@@ -121,7 +123,7 @@ export function detectLanguage(code: string): string | null {
 
 export function exportJson(snippets: Snippet[]) {
   downloadFile(
-    `snippetvault-${new Date().toISOString().slice(0, 10)}.json`,
+    `kept-${new Date().toISOString().slice(0, 10)}.json`,
     JSON.stringify({ app: "snippetvault", version: 2, exported_at: new Date().toISOString(), snippets }, null, 2),
     "application/json",
   );

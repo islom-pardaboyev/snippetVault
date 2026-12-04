@@ -23,6 +23,10 @@ export function CopyMenu({ snippet, onRawCopy, compact = false, className = "" }
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const flash = useRef(0);
+  useEffect(() => () => window.clearTimeout(flash.current), []);
+  const markCopied = () => { setCopied(true); window.clearTimeout(flash.current); flash.current = window.setTimeout(() => setCopied(false), 1600); };
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -36,12 +40,12 @@ export function CopyMenu({ snippet, onRawCopy, compact = false, className = "" }
 
   const copy = async (text: string, msg: string) => {
     setOpen(false);
-    if (await copyText(text)) toast(msg);
-    else toast("Couldn't access the clipboard", { kind: "err" });
+    if (await copyText(text)) { toast(msg); markCopied(); }
+    else toast("Couldn't access the clipboard", { kind: "error", desc: "Select the code and copy it by hand." });
   };
 
   const page = isPage(snippet.language);
-  const raw = () => { setOpen(false); if (onRawCopy) onRawCopy(); else void copy(page ? noteText(snippet.notes) : snippet.code, "Copied!"); };
+  const raw = () => { setOpen(false); if (onRawCopy) { onRawCopy(); markCopied(); } else void copy(page ? noteText(snippet.notes) : snippet.code, "Copied to clipboard"); };
 
   const image = async (mode: "copy" | "download") => {
     setOpen(false);
@@ -55,7 +59,7 @@ export function CopyMenu({ snippet, onRawCopy, compact = false, className = "" }
         toast("Image copied");
       }
     } catch {
-      toast("Couldn't render the image", { kind: "err" });
+      toast("Couldn't render the image", { kind: "error" });
     } finally {
       setBusy(false);
     }
@@ -73,26 +77,26 @@ export function CopyMenu({ snippet, onRawCopy, compact = false, className = "" }
 
   return (
     <div ref={root} className={`relative inline-flex ${className}`}>
-      <button type="button" onClick={raw} className={`btn btn-primary grow rounded-r-none ${pad}`}>
-        <Icon name="copy" size={16} /> Copy
+      <button type="button" onClick={raw} className={`btn grow rounded-r-none border-0 pl-4 pr-3.5 text-accent-ink transition-colors duration-200 ${copied ? "bg-ok hover:bg-ok" : "bg-accent hover:bg-accent-hover"} ${pad}`}>
+        <Icon name={copied ? "check" : "copy"} size={16} /> {copied ? "Copied" : compact ? "Copy" : "Copy code"}
       </button>
       <button type="button" aria-label="More copy options" aria-haspopup="menu" aria-expanded={open}
         onClick={() => setOpen((o) => !o)} disabled={busy}
-        className={`btn btn-primary rounded-l-none border-l border-black/15 ${caretPad}`}>
-        <Icon name={busy ? "refresh" : "chevron"} size={14} className={busy ? "animate-spin" : ""} />
+        className={`btn w-[34px] rounded-l-none border-0 border-l border-l-accent-ink/20 px-0 text-accent-ink ${copied ? "bg-ok hover:bg-ok" : "bg-accent hover:bg-accent-hover"} ${caretPad}`}>
+        <Icon name={busy ? "refresh" : "chevron"} size={14} className={busy ? "anim-spin" : ""} />
       </button>
 
       {open && (
-        <div role="menu" className="absolute right-0 top-[calc(100%+7px)] z-40 w-[248px] overflow-hidden rounded-[14px] border border-line-strong bg-surface p-1.5 text-left shadow-[0_24px_60px_-16px_rgba(0,0,0,.7)]">
-          <div className="px-2.5 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-[.1em] text-faint">Copy</div>
+        <div role="menu" className="menu absolute left-0 top-[calc(100%+6px)] z-40 w-[250px] origin-top-left text-left [animation:scaleIn_.18s_both]">
+          <div className="label-caps px-2.5 pb-1 pt-1.5">Copy</div>
           {items.map((it) => (
             <MenuItem key={it.label} icon={it.icon} label={it.label} hint={it.hint} run={it.run} />
           ))}
           {/* A page has no code to render, so the "save as image" tools are for code snippets only. */}
           {!page && (
             <>
-              <div className="mx-1.5 my-1.5 border-t border-line" />
-              <div className="px-2.5 pb-1 text-[11px] font-bold uppercase tracking-[.1em] text-faint">Image</div>
+              <div className="m-1.5 h-px bg-line" />
+              <div className="label-caps px-2.5 pb-1 pt-0.5">Image</div>
               <MenuItem icon="image" label="Copy as image" run={() => image("copy")} />
               <MenuItem icon="download" label="Save as image (PNG)" run={() => image("download")} />
             </>
@@ -106,10 +110,10 @@ export function CopyMenu({ snippet, onRawCopy, compact = false, className = "" }
 function MenuItem({ icon, label, hint, run }: { icon: IconName; label: string; hint?: string; run(): void }) {
   return (
     <button type="button" role="menuitem" onClick={run}
-      className="flex w-full items-center gap-2.5 rounded-[9px] px-2.5 py-2 text-left text-sm font-medium text-muted transition hover:bg-surface-2 hover:text-ink">
-      <Icon name={icon} size={16} />
+      className="menu-item">
+      <Icon name={icon} size={15} />
       <span className="flex-1">{label}</span>
-      {hint && <span className="text-[11px] uppercase tracking-wide text-faint">{hint}</span>}
+      {hint && <span className="text-[10.5px] uppercase tracking-[.05em] text-faint">{hint}</span>}
     </button>
   );
 }

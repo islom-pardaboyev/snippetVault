@@ -76,7 +76,7 @@ export function AudioSection({ itemId, title, hint }: Props) {
 
   return (
     <section className="mt-6">
-      <h2 className="mb-2.5 flex items-center gap-2 text-[13px] font-bold uppercase tracking-[.1em] text-faint">
+      <h2 className="mb-2.5 flex items-center gap-2 label-caps">
         <Icon name="music" size={15} className="text-accent" />
         {title}{list.length > 0 && <span className="text-muted">· {list.length}</span>}
       </h2>
@@ -89,7 +89,7 @@ export function AudioSection({ itemId, title, hint }: Props) {
           e.preventDefault(); setOver(false);
           if (canAdd) void onAdd([...e.dataTransfer.files]);
         }}
-        className={`rounded-card border border-dashed p-3 transition ${over ? "border-accent bg-accent/10" : "border-line-strong"}`}
+        className={`rounded-card border border-dashed p-3 transition ${over ? "border-accent bg-accent-soft" : "border-line-strong"}`}
       >
         <div className="grid gap-2.5">
           {list.map((a) => (

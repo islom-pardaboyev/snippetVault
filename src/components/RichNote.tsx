@@ -165,7 +165,7 @@ const CODE_LANGS = [
 ];
 
 const KEY = "inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-transparent text-muted transition hover:bg-surface-2 hover:text-ink disabled:pointer-events-none disabled:opacity-35";
-const KEY_ON = "border-accent/40 bg-accent/15 text-ink hover:text-ink";
+const KEY_ON = "border-accent bg-accent-soft text-ink hover:text-ink";
 
 /** One toolbar toggle. Not a `<form>` submit button — the editor is used inside forms. */
 function ToolBtn({ name, label, on, disabled, onClick }: {
@@ -377,7 +377,7 @@ export function RichNoteEditor({ value, onChange, placeholder, defaultLang, auto
   if (!editor) return <div className="skeleton h-[150px] rounded-[10px]" />;
 
   return (
-    <div className="overflow-visible rounded-[10px] border border-line bg-surface-2 transition focus-within:border-accent focus-within:ring-[3px] focus-within:ring-accent/20">
+    <div className="overflow-visible rounded-[10px] border border-line bg-surface-2 transition focus-within:border-accent focus-within:ring-[3px] focus-within:ring-accent-soft">
       <Toolbar editor={editor} defaultLang={defaultLang} images={images} onAddImage={onAddImage} />
       {/* Drop or paste a picture anywhere on the note and it joins the snippet's images. */}
       <div onDrop={onDrop} onPaste={onPaste} onDragOver={(e) => { if (onAddImage && [...e.dataTransfer.types].includes("Files")) e.preventDefault(); }}>
@@ -389,7 +389,7 @@ export function RichNoteEditor({ value, onChange, placeholder, defaultLang, auto
         <span>{page
           ? "Headings, lists, checklists, quotes, images and code — everything is on the toolbar"
           : <>Headings, lists, checklists, quotes and code — <code className="text-[11.5px]">#</code> and <code className="text-[11.5px]">```</code> work as shortcuts</>}</span>
-        <span className={chars > MAX_NOTE_CHARS * 0.9 ? "text-danger" : ""}>{chars.toLocaleString()} / {MAX_NOTE_CHARS.toLocaleString()}</span>
+        <span className={chars > MAX_NOTE_CHARS * 0.9 ? "text-danger-text" : ""}>{chars.toLocaleString()} / {MAX_NOTE_CHARS.toLocaleString()}</span>
       </div>
     </div>
   );

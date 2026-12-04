@@ -23,37 +23,27 @@ export function NotesSection({ snippet, onSave, images, onAddImage }: {
   const has = hasNoteText(snippet.notes);
 
   return (
-    <section className="mt-8">
-      <div className="mb-3 flex items-center gap-2">
-        <h2 className="text-[13px] font-bold uppercase tracking-[.1em] text-faint">Notes</h2>
-        <span className="text-[12.5px] text-faint">· only you can see this</span>
-        {!editing && (
-          <button className="btn btn-ghost !h-7 !px-2 ml-auto" onClick={start}>
-            <Icon name={has ? "edit" : "plus"} size={15} /> {has ? "Edit" : "Add note"}
-          </button>
-        )}
-      </div>
+    <section className="flex flex-col gap-2.5 rounded-card border border-line bg-surface p-4">
+      <span className="label-caps flex items-center gap-1.5">
+        <Icon name="edit" size={13} />Private note
+        {!editing && has && <button className="ml-auto text-[12px] font-semibold normal-case tracking-normal text-accent hover:text-accent-hover" onClick={start}>Edit</button>}
+      </span>
 
       {editing ? (
         <div onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setEditing(false); } }}>
           <RichNoteEditor value={html} onChange={setHtml} defaultLang={snippet.language} images={images} onAddImage={onAddImage} autoFocus />
-          <div className="mt-2 flex items-center justify-end gap-2.5">
-            <span className="mr-auto text-[12.5px] text-faint">Optional · private to you</span>
-            <button type="button" className="btn" onClick={() => setEditing(false)}>Cancel</button>
-            <button type="button" className="btn btn-primary" onClick={save}><Icon name="check" size={16} /> Save note</button>
+          <div className="mt-2 flex items-center justify-end gap-2">
+            <span className="mr-auto text-[12.5px] text-faint">Only you can see this note.</span>
+            <button type="button" className="btn btn-sm h-8" onClick={() => setEditing(false)}>Cancel</button>
+            <button type="button" className="btn btn-primary btn-sm h-8" onClick={save}>Save note</button>
           </div>
         </div>
       ) : has ? (
-        <div className="rounded-card border border-line bg-surface px-4 py-3.5">
-          <NoteView html={snippet.notes} images={images} />
-        </div>
+        <div className="text-muted"><NoteView html={snippet.notes} images={images} /></div>
       ) : (
-        <button
-          className="w-full rounded-card border border-dashed border-line bg-transparent px-4 py-5 text-[13.5px] text-muted transition hover:border-line-strong hover:text-ink"
-          onClick={start}
-        >
-          <Icon name="edit" size={15} className="mr-1.5 inline align-[-2px]" />
-          Write a private note — headings, checklists, screenshots and highlighted code blocks
+        <button onClick={start}
+          className="flex items-center gap-2 rounded-[10px] border border-dashed border-line-strong px-3 py-2.5 text-left text-[13px] text-muted transition hover:border-accent hover:text-ink">
+          <Icon name="plus" size={14} />Add a note — why this works, when to use it
         </button>
       )}
     </section>

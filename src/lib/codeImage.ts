@@ -126,7 +126,7 @@ export async function renderSnippetPng(opts: CodeImageOptions): Promise<Blob> {
   ctx.font = `600 ${fontSize}px ${MONO}`;
   const title = opts.title || opts.lang || "snippet";
   const titleX = padX + 54;
-  const watermark = "SnippetVault";
+  const watermark = "Kept";
   ctx.font = `600 12px ${MONO}`;
   const wmW = ctx.measureText(watermark).width;
   ctx.font = `600 ${fontSize}px ${MONO}`;

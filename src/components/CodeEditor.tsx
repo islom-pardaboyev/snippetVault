@@ -36,18 +36,18 @@ const highlight = HighlightStyle.define([
   { tag: [t.propertyName, t.attributeName], color: "var(--t-prop)" },
   { tag: [t.tagName, t.angleBracket], color: "var(--t-tag)" },
   { tag: [t.typeName, t.className, t.namespace], color: "var(--t-type)" },
-  { tag: [t.comment, t.lineComment, t.blockComment], color: "var(--t-com)", fontStyle: "italic" },
-  { tag: t.invalid, color: "#ff6b6b" },
+  { tag: [t.comment, t.lineComment, t.blockComment], color: "var(--t-com)" },
+  { tag: t.invalid, color: "var(--danger-text)" },
 ]);
 
 const theme = EditorView.theme({
-  "&": { maxWidth: "100%", backgroundColor: "var(--surface-2)", color: "var(--text)", border: "1px solid var(--line)", borderRadius: "10px", fontSize: "13.5px" },
-  "&.cm-focused": { outline: "none", borderColor: "var(--accent)", boxShadow: "0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent)" },
+  "&": { maxWidth: "100%", backgroundColor: "var(--code-bg)", color: "var(--t-text)", fontSize: "13px" },
+  "&.cm-focused": { outline: "none" },
   ".cm-scroller": { fontFamily: "var(--font-mono)", lineHeight: "1.7", minHeight: "340px", maxHeight: "70vh", overflow: "auto" },
   ".cm-content": { caretColor: "var(--accent)", padding: "10px 0" },
   ".cm-line": { padding: "0 14px" },
   ".cm-cursor": { borderLeftColor: "var(--accent)", borderLeftWidth: "2px" },
-  ".cm-gutters": { backgroundColor: "transparent", color: "var(--faint)", border: "none", paddingLeft: "6px" },
+  ".cm-gutters": { backgroundColor: "transparent", color: "var(--faint)", border: "none", borderRight: "1px solid var(--line)", paddingLeft: "6px" },
   ".cm-activeLine": { backgroundColor: "color-mix(in srgb, var(--accent) 6%, transparent)" },
   ".cm-activeLineGutter": { backgroundColor: "transparent", color: "var(--muted)" },
   ".cm-selectionBackground, &.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground": { backgroundColor: "color-mix(in srgb, var(--accent) 28%, transparent) !important" },

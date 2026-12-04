@@ -3,9 +3,9 @@ import { useSnippets } from "../hooks/snippets";
 import { useToast } from "../hooks/ui";
 import { useModal } from "../components/Modal";
 import { Icon } from "../components/Icon";
-import { LangIcon } from "../components/LangIcon";
+import { EmptyState } from "./Library";
 import { TRASH_DAYS, daysLeft } from "../lib/trash";
-import { timeAgo } from "../lib/utils";
+import { langColor, timeAgo } from "../lib/utils";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -17,7 +17,7 @@ export function Trash() {
 
   const restoreOne = (id: string, title: string) => {
     restore(id);
-    toast(`“${title}” restored`, { action: { label: "Open", run: () => nav(`/s/${id}`) } });
+    toast("Restored", { desc: `“${title}” is back in your library.`, kind: "success", action: { label: "Open", run: () => nav(`/s/${id}`) } });
   };
 
   const deleteForever = async (id: string, title: string) => {
@@ -29,7 +29,7 @@ export function Trash() {
     });
     if (!ok) return;
     purge(id);
-    toast("Deleted forever");
+    toast("Deleted forever", { kind: "error" });
   };
 
   const empty = async () => {
@@ -51,63 +51,51 @@ export function Trash() {
   };
 
   return (
-    <div className="anim-rise mx-auto max-w-[900px]">
-      <div className="mb-6 flex flex-wrap items-end gap-3.5">
-        <div>
-          <h1 className="text-[clamp(26px,3.2vw,36px)] font-semibold leading-[1.1] tracking-[-0.03em]">Trash</h1>
-          <p className="mt-1 text-sm text-muted">
-            Deleted snippets stay here for {TRASH_DAYS} days, then they are removed for good.
-          </p>
+    <div className="anim-rise mx-auto flex max-w-[900px] flex-col gap-5">
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="min-w-[220px] flex-1">
+          <h1 className="text-[30px] font-bold leading-[1.1] tracking-[-0.04em]">Trash</h1>
+          <p className="mt-1 text-[13.5px] text-muted">Deleted snippets stay here for {TRASH_DAYS} days, then they're removed for good.</p>
         </div>
         {trashed.length > 0 && (
-          <div className="flex w-full gap-2 md:ml-auto md:w-auto">
-            {trashed.length > 1 && (
-              <button className="btn flex-1 md:flex-none" onClick={restoreAll}><Icon name="undo" size={16} /> Restore all</button>
-            )}
-            <button className="btn btn-danger flex-1 md:flex-none" onClick={empty}><Icon name="trash" size={16} /> Empty Trash</button>
+          <div className="flex gap-2">
+            {trashed.length > 1 && <button className="btn h-9" onClick={restoreAll}><Icon name="undo" size={15} />Restore all</button>}
+            <button className="btn btn-danger h-9" onClick={empty}><Icon name="trash" size={15} />Empty Trash</button>
           </div>
         )}
       </div>
 
       {!loaded ? (
         <div className="grid gap-2.5">
-          {Array.from({ length: 3 }).map((_, i) => <div key={i} className="skeleton h-[76px] rounded-card border border-line" />)}
+          {Array.from({ length: 3 }).map((_, i) => <div key={i} className="skeleton h-[68px] rounded-card" />)}
         </div>
       ) : trashed.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-line-strong bg-surface px-5 py-[70px] text-center">
-          <div className="mx-auto mb-[18px] grid size-[54px] place-items-center rounded-2xl bg-accent/15 text-accent">
-            <Icon name="trash" size={26} />
-          </div>
-          <h2 className="mb-1.5 text-[22px] font-semibold tracking-tight">Trash is empty</h2>
-          <p className="mx-auto max-w-[42ch] text-muted">
-            When you delete a snippet it waits here for {TRASH_DAYS} days, so you can restore it if you change your mind.
-          </p>
-        </div>
+        <EmptyState icon="trash" title="Trash is empty" text={`When you delete a snippet it waits here for ${TRASH_DAYS} days, so you can restore it if you change your mind.`} />
       ) : (
         <ul className="grid gap-2.5">
           {trashed.map((s) => {
             const left = daysLeft(s.deleted_at ?? "");
             return (
-              <li key={s.id} className="flex flex-col gap-3 rounded-card border border-line bg-surface p-3.5 sm:flex-row sm:items-center">
-                <div className="flex min-w-0 flex-1 items-center gap-3">
-                  <LangIcon lang={s.language} size={22} />
+              <li key={s.id} className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface p-3.5 [animation:rise_.3s_both]">
+                <div className="flex min-w-[180px] flex-1 items-center gap-3">
+                  <span className="size-2 shrink-0 rounded-full" style={{ background: langColor(s.language) }} />
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-semibold">{s.title || "Untitled"}</div>
                     <div className="truncate text-[13px] text-muted">
                       Deleted {timeAgo(s.deleted_at ?? "")} ·{" "}
-                      <span className={left <= 3 ? "text-danger" : undefined}>
+                      <span className={left <= 3 ? "text-danger-text" : left <= 7 ? "text-warn" : undefined}>
                         {left === 0 ? "removed today" : `${plural(left, "day")} left`}
                       </span>
                     </div>
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  <button className="btn flex-1 sm:flex-none" onClick={() => restoreOne(s.id, s.title)}>
-                    <Icon name="undo" size={16} /> Restore
+                  <button className="btn btn-md" onClick={() => restoreOne(s.id, s.title)}>
+                    <Icon name="undo" size={14} /> Restore
                   </button>
-                  <button className="btn btn-danger btn-icon" aria-label={`Delete “${s.title}” forever`}
+                  <button className="btn btn-md btn-danger w-[34px] px-0" aria-label={`Delete “${s.title}” forever`} title="Delete forever"
                     onClick={() => void deleteForever(s.id, s.title)}>
-                    <Icon name="trash" size={16} />
+                    <Icon name="trash" size={14} />
                   </button>
                 </div>
               </li>

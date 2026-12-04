@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { ThemeMode } from "../lib/types";
 import { Icon } from "../components/Icon";
-import { syncStatusBar } from "../lib/native";
 
 /* ---------- online status ---------- */
 export function useOnline() {
@@ -17,8 +16,8 @@ export function useOnline() {
 
 /* ---------- theme ---------- */
 const THEME_KEY = "sv:theme";
-const LIGHT_BG = "#f5f5f4";
-const DARK_BG = "#0c0c0d";
+const LIGHT_BG = "#f8f7f3";
+const DARK_BG = "#100e0b";
 
 interface ThemeCtx { theme: ThemeMode; setTheme(t: ThemeMode): void; isLight: boolean; toggle(): void; }
 const ThemeContext = createContext<ThemeCtx | null>(null);
@@ -28,8 +27,8 @@ const systemLight = () => typeof matchMedia !== "undefined" && matchMedia("(pref
 function readTheme(): ThemeMode {
   try {
     const t = localStorage.getItem(THEME_KEY);
-    return t === "light" || t === "dark" || t === "system" ? t : "dark";
-  } catch { return "dark"; }
+    return t === "light" || t === "dark" || t === "system" ? t : "system";
+  } catch { return "system"; }
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -51,10 +50,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => () => window.clearTimeout(animTimer.current), []);
   useEffect(() => {
     const root = document.documentElement;
-    root.dataset.theme = theme;
+    root.dataset.theme = isLight ? "light" : "dark";
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isLight ? LIGHT_BG : DARK_BG);
     try { localStorage.setItem(THEME_KEY, theme); } catch { /* private mode */ }
-    syncStatusBar(isLight);
     if (firstApply.current) firstApply.current = false;
     else {
       root.classList.add("theme-anim");
@@ -74,10 +72,22 @@ export function useTheme() {
   return c;
 }
 
-/* ---------- toasts ---------- */
-interface ToastItem { id: number; msg: string; kind?: "err"; action?: { label: string; run(): void } }
-interface ToastCtx { toast(msg: string, opts?: { kind?: "err"; action?: ToastItem["action"]; ms?: number }): void; }
+/* ---------- toasts ----------
+   Four kinds, as in the design: success, error, info and warning. Each shows an icon tile, a title,
+   an optional line of detail, an optional action (Undo…) and a bar that drains until it closes.
+   `kind: "err"` is the older spelling of "error" and still works. */
+export type ToastKind = "success" | "error" | "info" | "warning";
+interface ToastOpts { kind?: ToastKind | "err"; desc?: string; action?: { label: string; run(): void }; ms?: number }
+interface ToastItem { id: number; title: string; desc?: string; kind: ToastKind; action?: ToastOpts["action"]; ms: number }
+interface ToastCtx { toast(msg: string, opts?: ToastOpts): void; }
 const ToastContext = createContext<ToastCtx | null>(null);
+
+const TOAST_LOOK: Record<ToastKind, { icon: "ok" | "alert" | "info" | "warning"; tile: string; bar: string }> = {
+  success: { icon: "ok", tile: "bg-ok-soft text-ok", bar: "bg-ok" },
+  error: { icon: "alert", tile: "bg-danger-soft text-danger-text", bar: "bg-danger" },
+  info: { icon: "info", tile: "bg-info-soft text-info", bar: "bg-info" },
+  warning: { icon: "warning", tile: "bg-warn-soft text-warn", bar: "bg-warn" },
+};
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
@@ -87,8 +97,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const dismiss = useCallback((id: number) => setItems((l) => l.filter((t) => t.id !== id)), []);
   const toast = useCallback<ToastCtx["toast"]>((msg, opts = {}) => {
     const id = ++seq.current;
-    setItems((l) => [...l.slice(-2), { id, msg, kind: opts.kind, action: opts.action }]);
-    const timer = window.setTimeout(() => { timers.current.delete(timer); dismiss(id); }, opts.ms ?? (opts.action ? 6000 : 2200));
+    const kind: ToastKind = opts.kind === "err" ? "error" : opts.kind ?? (opts.action ? "info" : "success");
+    const ms = opts.ms ?? (opts.action ? 6000 : 4200);
+    setItems((l) => [...l.slice(-3), { id, title: msg, desc: opts.desc, kind, action: opts.action, ms }]);
+    const timer = window.setTimeout(() => { timers.current.delete(timer); dismiss(id); }, ms);
     timers.current.add(timer);
   }, [dismiss]);
 
@@ -103,18 +115,30 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={value}>
       {children}
       <div role="status" aria-live="polite"
-        className="fixed left-1/2 -translate-x-1/2 bottom-24 md:bottom-6 z-[100] flex flex-col items-center gap-2 max-w-[calc(100vw-32px)]">
-        {items.map((t) => (
-          <div key={t.id}
-            className={`anim-rise flex items-center gap-2.5 pl-3.5 pr-2 py-2 rounded-xl text-sm font-medium shadow-2xl ${t.kind === "err" ? "bg-danger text-white" : "bg-ink text-bg"}`}>
-            {t.kind === "err" && <Icon name="alert" size={16} className="shrink-0" />}
-            <span>{t.msg}</span>
-            {t.action && (
-              <button className="rounded-lg px-2.5 py-1 font-semibold bg-black/15"
-                onClick={() => { t.action!.run(); dismiss(t.id); }}>{t.action.label}</button>
-            )}
-          </div>
-        ))}
+        className="pointer-events-none fixed right-5 bottom-[calc(84px+var(--inset-bottom))] z-[100] flex w-[min(370px,calc(100vw-40px))] flex-col gap-2.5 desk:bottom-5">
+        {items.map((t) => {
+          const look = TOAST_LOOK[t.kind];
+          return (
+            <div key={t.id} className="pointer-events-auto relative overflow-hidden rounded-[14px] border border-line-strong bg-surface shadow-float [animation:toastIn_.32s_var(--ease-spring)_both]">
+              <div className="flex items-start gap-3 py-3 pl-3 pr-2.5">
+                <span className={`grid size-[30px] shrink-0 place-items-center rounded-[9px] ${look.tile}`}><Icon name={look.icon} size={16} /></span>
+                <div className="min-w-0 flex-1 pt-[5px]">
+                  <p className="text-[13.5px] font-semibold leading-tight text-ink">{t.title}</p>
+                  {t.desc && <p className="mt-1 text-[13px] leading-snug text-muted">{t.desc}</p>}
+                </div>
+                {t.action && (
+                  <button className="btn btn-sm mt-px" onClick={() => { t.action!.run(); dismiss(t.id); }}>{t.action.label}</button>
+                )}
+                <button aria-label="Dismiss" onClick={() => dismiss(t.id)}
+                  className="grid size-[30px] shrink-0 place-items-center rounded-lg text-faint transition hover:bg-surface-2 hover:text-ink">
+                  <Icon name="x" size={15} />
+                </button>
+              </div>
+              <span className={`absolute inset-x-0 bottom-0 h-[3px] origin-left opacity-80 ${look.bar}`}
+                style={{ animation: `drain ${t.ms}ms linear both` }} />
+            </div>
+          );
+        })}
       </div>
     </ToastContext.Provider>
   );

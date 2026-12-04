@@ -39,11 +39,11 @@ export function AddToGroupDialog({ open, group, onClose }: { open: boolean; grou
 
   return (
     <dialog ref={ref} onClose={onClose} onClick={(e) => { if (e.target === ref.current) onClose(); }}
-      className="m-auto w-[min(520px,calc(100vw-28px))] overflow-hidden rounded-[22px] border border-line-strong bg-surface p-0 text-ink shadow-[0_40px_100px_-20px_rgba(0,0,0,.7)]">
+      className="m-auto w-[min(520px,calc(100vw-28px))] dialog">
       {open && (
         <form className="flex max-h-[86vh] flex-col p-6" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-          <div className="mb-4 grid size-12 place-items-center rounded-2xl bg-accent/15 text-accent"><Icon name="folder" size={22} /></div>
-          <h2 className="text-xl font-bold tracking-tight">Add existing snippets</h2>
+          <div className="mb-4 grid size-11 place-items-center rounded-[12px] bg-accent-soft text-accent"><Icon name="folder" size={22} /></div>
+          <h2 className="text-[18px] font-[650] tracking-[-0.02em]">Add existing snippets</h2>
           <p className="mt-1.5 text-sm text-muted">Choose snippets to move into “{group}”.</p>
           <input autoFocus className={`${input} mt-4`} value={q} placeholder="Search snippets…" onChange={(e) => setQ(e.target.value)} />
           <ul className="mt-2 overflow-y-auto rounded-[10px] border border-line" style={{ maxHeight: 320 }}>

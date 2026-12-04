@@ -38,7 +38,7 @@ export function RunPanel({ code, language, compact = false }: { code: string; la
   if (!isRunnable(language)) return null;
 
   const color = (l: OutLine["level"]) =>
-    l === "error" ? "text-danger" : l === "warn" ? "text-[var(--t-type)]" : l === "result" ? "text-accent" : l === "info" ? "text-faint" : "text-ink";
+    l === "error" ? "text-danger-text" : l === "warn" ? "text-[var(--t-type)]" : l === "result" ? "text-accent" : l === "info" ? "text-faint" : "text-ink";
 
   return (
     <section className="overflow-hidden rounded-card border border-line-strong bg-bg" aria-label="Run output">
